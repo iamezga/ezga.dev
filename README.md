@@ -1,1 +1,33 @@
-# ezga.dev
+# ezga.dev — Personal Portfolio
+
+Personal landing page of **Ezequiel Garay** — Fullstack Developer based in Barcelona.
+
+Built with React + TypeScript + Vite. Bilingual (ES/EN), dark/light themes, Three.js hero visual and an interactive water-ripple backdrop.
+
+## Stack
+
+- React 19 + TypeScript + Vite
+- motion (animations)
+- Three.js + @react-three/fiber + @react-three/drei
+
+## Commands
+
+```bash
+npm install
+npm run dev      # dev server
+npm run build    # production build → dist/
+npm run lint     # oxlint
+```
+
+## Deploy
+
+Static build — deployable anywhere (e.g. Dokku on AWS EC2):
+
+```bash
+npm run build
+# serve dist/ as static files
+```
+
+## Content
+
+All copy lives in `src/i18n.ts` (ES + EN locales).
