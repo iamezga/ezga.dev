@@ -1,8 +1,11 @@
 # Build stage
 FROM node:22-alpine AS build
 WORKDIR /app
+RUN apk add --no-cache chromium
+ENV PUPPETEER_SKIP_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
 COPY . .
 RUN npm run build
 

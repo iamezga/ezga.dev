@@ -1,7 +1,30 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+
+const require = createRequire(import.meta.url)
+const vitePrerenderPlugin = require('vite-plugin-prerender') as (
+	options: Record<string, unknown>
+) => Plugin
+const Renderer = require('@prerenderer/renderer-puppeteer') as new (
+	options: Record<string, unknown>
+) => unknown
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+	plugins: [
+		react(),
+		vitePrerenderPlugin({
+			staticDir: resolve(__dirname, 'dist'),
+			server: { host: 'localhost' },
+			renderer: new Renderer({
+				headless: true,
+				maxConcurrentRoutes: 1,
+				executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+				args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+			}),
+			routes: ['/']
+		})
+	],
 })

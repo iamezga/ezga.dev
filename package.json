@@ -18,12 +18,14 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@prerenderer/renderer-puppeteer": "^1.2.4",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vite-plugin-prerender": "^1.0.8"
   }
 }
