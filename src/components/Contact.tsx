@@ -32,7 +32,7 @@ export function Contact() {
   const { t } = useApp();
   const c = t.contact;
   const [copied, setCopied] = useState(false);
-  const email = useMemo(() => atob('ZXplbWdhcmF5QGdtYWlsLmNvbQ=='), []);
+  const email = useMemo(() => atob('aGlAZXpnYS5kZXY='), []);
 
   const copyEmail = async () => {
     try {
