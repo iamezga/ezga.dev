@@ -2,6 +2,8 @@
 
 Personal landing page of **Ezequiel Garay** — Fullstack Developer based in Barcelona.
 
+![ezga.dev hero](public/og-image.png)
+
 Built with React + TypeScript + Vite. Bilingual (ES/EN), dark/light themes, Three.js hero visual and an interactive water-ripple backdrop.
 
 ## Stack

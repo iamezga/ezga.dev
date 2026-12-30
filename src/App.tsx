@@ -1,4 +1,4 @@
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import { Backdrop } from './components/Backdrop';
 import { Cursor } from './components/Cursor';
 import { Navbar } from './components/Navbar';
@@ -9,13 +9,23 @@ import { Projects } from './components/Projects';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 
+function SkipLink() {
+  const { t } = useApp();
+  return (
+    <a href="#main" className="skip-link">
+      {t.nav.skip}
+    </a>
+  );
+}
+
 export default function App() {
   return (
     <AppProvider>
+      <SkipLink />
       <Backdrop />
       <Cursor />
       <Navbar />
-      <main>
+      <main id="main">
         <Hero />
         <About />
         <Stack />

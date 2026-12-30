@@ -28,6 +28,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.remove('dark', 'light');
     document.documentElement.classList.add(theme);
     document.documentElement.lang = lang;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0a0a0c' : '#f6f6f3');
     localStorage.setItem('ezga-theme', theme);
     localStorage.setItem('ezga-lang', lang);
   }, [theme, lang]);

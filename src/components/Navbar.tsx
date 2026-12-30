@@ -55,7 +55,7 @@ export function Navbar() {
           <span className="dot" />
           ez<span style={{ color: 'var(--accent)' }}>.</span>garay
         </a>
-        <ul className={`nav-links${open ? ' open' : ''}`}>
+        <ul className={`nav-links${open ? ' open' : ''}`} id="nav-links">
           {links.map((l) => (
             <li key={l.href}>
               <a href={l.href} onClick={() => setOpen(false)}>
@@ -84,6 +84,8 @@ export function Navbar() {
             className="nav-burger"
             onClick={() => setOpen((o) => !o)}
             aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="nav-links"
           >
             <BurgerIcon open={open} />
           </button>

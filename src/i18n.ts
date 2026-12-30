@@ -3,6 +3,7 @@ export type Lang = "es" | "en";
 export const translations = {
     es: {
         nav: {
+            skip: "Saltar al contenido",
             about: "Sobre mí",
             stack: "Stack",
             projects: "Proyectos",
@@ -31,7 +32,7 @@ export const translations = {
             ],
             p1: "Soy de Santiago del Estero, Argentina, y vivo en Barcelona desde 2017. Más allá del código, soy músico: toco la trompeta desde muy pequeño, una disciplina que me enseñó el valor de la constancia, la escucha y el trabajo en equipo.",
             p2: "Empecé a programar por pura curiosidad y como hobby, hasta que las horas frente al editor dejaron claro que había encontrado mi vocación profesional.",
-            p3: "Hoy cuento con más de 6 años de experiencia diseñando arquitectura, lógica de negocio y sistemas backend escalables. Aunque el backend es mi terreno favorito, en cada etapa he trabajado como fullstack asumiendo productos completos de punta a punta, desde el modelo de datos hasta la interfaz final.",
+            p3: "Hoy cuento con más de 6 años de experiencia diseñando arquitectura, lógica de negocio y sistemas backend escalables. Aunque el backend es mi terreno favorito, en cada etapa he trabajado como fullstack — asumiendo productos completos de punta a punta, desde el modelo de datos hasta la interfaz final.",
             p4: "Me motiva resolver problemas complejos con soluciones simples, optimizar procesos críticos y seguir aprendiendo cada día.",
             expTitle: "Experiencia",
             visitSite: "Visitar sitio",
@@ -232,6 +233,7 @@ export const translations = {
     },
     en: {
         nav: {
+            skip: "Skip to content",
             about: "About",
             stack: "Stack",
             projects: "Projects",
