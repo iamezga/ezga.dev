@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HighlightText } from './HighlightText';
 
 let mermaidInit: Promise<typeof import('mermaid').default> | null = null;
 
@@ -57,7 +58,7 @@ export function MermaidDiagram({ code, foot, className }: { code: string; foot?:
       ) : (
         <div ref={hostRef} className="pd-mermaid-svg" />
       )}
-      {foot && <p className="pd-mermaid-foot">{foot}</p>}
+      {foot && <p className="pd-mermaid-foot"><HighlightText text={foot} /></p>}
     </div>
   );
 }

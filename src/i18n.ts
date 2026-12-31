@@ -23,6 +23,7 @@ export interface ProjectDiagram {
 
 export interface ProjectBlock {
     title: string;
+    tab?: string;
     body?: string;
     items?: string[];
     code?: { name: string; code: string }[];
@@ -34,6 +35,60 @@ export interface ProjectRadialDiagram {
     centerSub?: string;
     rotation?: number;
     nodes: { label: string; sub?: string }[];
+}
+
+export interface ProjectFlowDiagram {
+    request: string;
+    auth: string;
+    authSub?: string;
+    guard: string;
+    guardSub?: string;
+    useCase: string;
+    useCaseSub?: string;
+    schema: string;
+    schemaSub?: string;
+    isolation: string;
+    isolationSub?: string;
+}
+
+export interface ProjectMetric {
+    value: string;
+    label: string;
+}
+
+export interface ProjectAdr {
+    title: string;
+    problem: string;
+    decision: string;
+    tradeoff: string;
+}
+
+export interface ProjectSimScenario {
+    id: string;
+    method: string;
+    path: string;
+    title: string;
+    desc?: string;
+    headers: { name: string; value: string }[];
+    body: string;
+    steps: string[];
+    responseStatus: number;
+    responseStatusText: string;
+    responseBody: string;
+    errorStatus?: number;
+    errorStatusText?: string;
+    errorBody?: string;
+}
+
+export interface ProjectDomain {
+    name: string;
+    desc: string;
+    href?: string;
+}
+
+export interface ProjectDeepLink {
+    label: string;
+    url: string;
 }
 
 export interface ProjectCard {
@@ -48,7 +103,13 @@ export interface ProjectCard {
     featured?: boolean;
     snippet?: string;
     snippetName?: string;
-    cardDiagram?: string | ProjectRadialDiagram;
+    cardDiagram?: string | ProjectRadialDiagram | { flow: ProjectFlowDiagram };
+    metrics?: ProjectMetric[];
+    lifecycleDiagram?: boolean;
+    adrs?: ProjectAdr[];
+    simulator?: ProjectSimScenario[];
+    domains?: ProjectDomain[];
+    deepLinks?: ProjectDeepLink[];
     installCmd?: string;
     api?: ProjectApiArea[];
     compat?: ProjectCompatRow[];
@@ -273,46 +334,75 @@ export const translations = {
             roadmap: "Roadmap",
             copy: "Copiar",
             copied: "¡Copiado!",
+            docsCta: "Explorar documentación completa",
+            nextProject: "Siguiente proyecto",
+            privateRepoNote: "Código fuente privado · Arquitectura y contratos documentados públicamente",
             links: {
                 github: "GitHub",
                 npm: "npm",
                 docs: "Documentación",
                 front: "Front-end"
             },
+            caseStudy: {
+                requestFlow: "Ciclo de vida de la request",
+                adrs: "Decisiones de ingeniería & trade-offs",
+                simulator: "Inspector de contratos",
+                request: "Request",
+                pipeline: "Pipeline de ejecución",
+                response: "Response",
+                simulateError: "Simular error",
+                success: "Éxito",
+                domains: "Dominios y flujos core",
+                deepLinks: "Documentación",
+                copyJson: "Copiar JSON",
+                problem: "Problema",
+                decision: "Decisión",
+                tradeoff: "Trade-off",
+                deepDive: "Deep Dive: diagramas de arquitectura & flujos",
+                tabs: {
+                    architecture: "Capas & Clean Architecture",
+                    tenancy: "Auth, RBAC & Tenancy",
+                    comms: "Billing, Webhooks & Jobs",
+                    data: "Modelo de Datos"
+                },
+                jumps: [
+                    { label: "01 · Flujo de Petición", id: "request-flow" },
+                    { label: "02 · Decisiones (ADRs)", id: "adrs" },
+                    { label: "03 · Simulador API", id: "inspector" },
+                    { label: "04 · Dominios", id: "domains" },
+                    { label: "05 · Deep Dive", id: "deep-dive" }
+                ]
+            },
             cards: [
                 {
                     title: "Multi-tenant SaaS (API)",
-                    kind: "Plantilla backend multi-tenant",
-                    desc: "API backend en TypeScript para SaaS multi-tenant: Clean Architecture, ~170 use cases con contratos estables, RBAC, billing con Stripe y webhooks firmados — documentada end-to-end.",
-                    longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — es una plantilla de API backend para TypeScript construida sobre Clean Architecture, diseñada como base de aplicaciones SaaS multi-tenant en producción. Cada dominio es un módulo con manifiesto propio, casos de uso con contratos estables y repositorios con bindings explícitos por proveedor — el wiring se valida al arrancar y falla rápido ante configuraciones ambiguas.\n\nEl sistema implementa aislamiento multi-tenant estructural (organizationId + assertTenantScope), RBAC con permisos por scope y techo de delegación, sesiones JWT con contexto cacheado en Redis, billing con Stripe (webhook idempotente, read models y resync de sesiones sin re-login) y webhooks salientes vía outbox durable con firma HMAC-SHA256 y catálogo de eventos exportables.\n\nLa calidad es verificable: ~330 archivos de test y ~2.900 casos al 100% de cobertura ejecutándose contra el wiring real sin servicios externos, OpenAPI generado desde las mismas reglas de validación que enforce la API, una colección Bruno y un sitio de documentación VitePress servido en /docs.",
+                    kind: "Plantilla backend multi-tenant · Clean Architecture",
+                    desc: "Core backend de nivel producción para productos SaaS B2B. Diseñado bajo Clean Architecture con aislamiento estricto de datos por tenant, motor de permisos granular, idempotencia en pagos y +170 casos de uso desacoplados.",
+                    longDesc: "Multi-tenant SaaS (API) es una arquitectura base de API backend para TypeScript construida sobre Clean Architecture, diseñada como base de aplicaciones SaaS multi-tenant en producción. Cada dominio es un módulo con manifiesto propio, casos de uso con contratos estables y repositorios con bindings explícitos por proveedor — el wiring se valida al arrancar y falla rápido ante configuraciones ambiguas.\n\nEl sistema implementa aislamiento multi-tenant estructural (organizationId + assertTenantScope), RBAC con permisos por scope y techo de delegación, sesiones JWT con contexto cacheado en Redis, billing con Stripe (webhook idempotente, read models y resync de sesiones sin re-login) y webhooks salientes vía outbox durable con firma HMAC-SHA256 y catálogo de eventos exportables.\n\nLa calidad es verificable: **~330 archivos de test y ~2.900 casos al 100% de cobertura** ejecutándose contra el wiring real sin servicios externos, OpenAPI generado desde las mismas reglas de validación que enforce la API, una colección Bruno y un sitio de documentación VitePress servido en /docs.",
                     docsUrl: "https://api--ts-template.ezga.dev/docs/",
                     frontUrl: "https://multitenant-react-template.ezga.dev/",
                     featured: true,
                     snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
                     snippetName: "TaskCreateUseCase.ts",
                     cardDiagram: {
-                        center: "Multi-tenant SaaS",
-                        centerSub: "one codebase · shared schema",
-                        rotation: -45,
-                        nodes: [
-                            { label: "Organization A", sub: "isolated tenant data" },
-                            { label: "Organization B", sub: "isolated tenant data" },
-                            { label: "Organization C", sub: "isolated tenant data" },
-                            { label: "Organization D", sub: "isolated tenant data" }
-                        ]
+                        flow: {
+                            request: "Request",
+                            auth: "Auth / Tenant",
+                            authSub: "resolver · org scope",
+                            guard: "RBAC Guard",
+                            guardSub: "plan · permissions",
+                            useCase: "Use Case",
+                            useCaseSub: "+170 stable IDs",
+                            schema: "Shared Schema",
+                            schemaSub: "Postgres · Prisma",
+                            isolation: "row-level isolation — every query filters by organizationId",
+                            isolationSub: "assertTenantScope guards every resource"
+                        }
                     },
                     blocks: [
                         {
-                            title: "Ciclo de vida de una request",
-                            body: "Cada request HTTP atraviesa una cadena fija de middlewares que construye un objeto `Job`: el contexto central por request con el payload saneado, meta (IP, URL, method, request ID), el usuario autenticado y un logger hijo de Pino. Los casos de uso reciben ese `Job` — nunca `req`/`res` de Express.",
-                            diagram: {
-                                type: "mermaid",
-                                code: "flowchart LR\n  A[helmet] --> B[cors] --> C[\"express.json<br/>(rawBody)\"] --> D[requestData] --> E[job]\n  E --> F[auth] --> G[authLogger] --> H[rateLimiter] --> I[requestPayload]\n  I --> J[moduleGuard] --> K[planEnforcement] --> L[permission] --> M[validation]\n  M --> N[useCase] --> O[\"end\"] --> P[sendJson]\n  N -.->|on error| Q[errorMiddleware]",
-                                foot: "las rutas públicas omiten auth, permission y los gates de plan/módulo"
-                            }
-                        },
-                        {
                             title: "Arquitectura en capas",
+                            tab: "architecture",
                             body: "Clean Architecture estricta: `modules/` (dominios) depende de `lib/` y `core`, nunca de `http/`. Cada dominio es un módulo con manifiesto propio que declara `kind`, `audience` (tenant | platform | internal) y `consumes` — las dependencias cross-módulo están declaradas y validadas en arranque. Los ~170 use cases se registran por ID estable en `applicationManifest`, así que HTTP, OpenAPI, workers y frontend resuelven por ID: renombrar una clase nunca rompe el contrato.",
                             diagram: {
                                 type: "mermaid",
@@ -327,6 +417,7 @@ export const translations = {
                         },
                         {
                             title: "Modelo de acceso: RBAC + ACL",
+                            tab: "tenancy",
                             body: "El sistema combina tres mecanismos de autorización que se evalúan en capas, cada uno documentado como ADR.",
                             diagram: {
                                 type: "mermaid",
@@ -342,15 +433,22 @@ export const translations = {
                         },
                         {
                             title: "Identidad y tenants",
+                            tab: "tenancy",
                             body: "El núcleo identitario modela la tenancy como agregados: un `User` tiene `Membership`s dentro de `Organization`s; cada membership se clasifica con `MembershipType`, recibe un `Role` del catálogo de plataforma y puede llevar `MembershipPermission` overrides. Las `Session` ligan user+membership y cachean el contexto en Redis; las `Invitation` se crean por email y solo activan la cuenta al aceptar.",
                             diagram: {
                                 type: "mermaid",
                                 code: "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
                                 foot: "esquema de identidad y tenancy"
-                            }
+                            },
+                            items: [
+                                "La tenancy es estructural: `organizationId` + `assertTenantScope` como primera sentencia de cada use case con scope de org.",
+                                "Los permisos GLOBAL son implícitos (nunca persistidos) y OWNER no es delegable — la ownership se deriva del rol.",
+                                "Todo cambio de rol o permisos llama a `refreshMembershipSessionContexts`: las sesiones activas se actualizan sin re-login."
+                            ]
                         },
                         {
                             title: "Conexiones B2B",
+                            tab: "tenancy",
                             body: "La colaboración cross-tenant funciona como módulo satélite `connections` sin debilitar el aislamiento: `OrganizationConnection` direccional (requester→provider, encontrada por `slug` de la org) con ciclo `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, y `SharedContainer` como grant read-only de un `Container` más todo su subárbol — el share ES el grant, las ACLs del provider no aplican a los consumidores.",
                             diagram: {
                                 type: "mermaid",
@@ -364,6 +462,7 @@ export const translations = {
                         },
                         {
                             title: "Modelo de datos",
+                            tab: "data",
                             body: "Postgres vía Prisma como fuente de verdad transaccional, Redis para sesiones y caché de grants, MongoDB como provider opcional de auditoría (elegido por `AUDIT_PROVIDER`). El workspace es un motor polimórfico `ItemType → Container → Item`: `ItemType` define `fieldSchema` JSON-Schema, `Container` anida jerárquicamente con `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) e `Item` valida `customFields` contra el schema de su tipo. `Team`/`TeamMember` agrupan memberships para grants de ACL; `Note` se ancla a recursos por soft-ref.",
                             diagram: {
                                 type: "mermaid",
@@ -378,7 +477,8 @@ export const translations = {
                         },
                         {
                             title: "Webhooks salientes",
-                            body: "Cada evento de dominio exportable se refleja en `OutboxEvent` vía un publisher `subscribeAll` (dual-write) y lo drena `WebhookDrainJob` desde la queue `webhooks`: POSTs firmados con HMAC-SHA256, al menos una vez y backoff exponencial. `WebhookEndpoint` exige una lista no vacía de eventos del catálogo `WebhookEventDefinition` — los eventos nuevos son no exportables por defecto y el publisher los descarta antes de persistir.",
+                            tab: "comms",
+                            body: "Cada evento de dominio exportable se refleja en `OutboxEvent` vía un publisher `subscribeAll` (dual-write) y lo drena `WebhookDrainJob` desde la queue `webhooks`: POSTs firmados con HMAC-SHA256, al menos una vez y backoff exponencial. `WebhookEndpoint` exige una lista no vacía de eventos del catálogo `WebhookEventDefinition` — los eventos nuevos son no exportables por defecto y el publisher los descarta antes de persistir. Los cálculos de prorrateo y ciclos de facturación usan aritmética decimal exacta, sin errores de coma flotante.",
                             diagram: {
                                 type: "mermaid",
                                 code: "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
@@ -387,6 +487,7 @@ export const translations = {
                         },
                         {
                             title: "Jobs, eventos e integraciones",
+                            tab: "comms",
                             items: [
                                 "BullMQ con 3 queues (`emails`, `maintenance`, `webhooks`) derivadas de los manifiestos; los workers resuelven use-case IDs estables por la misma factory que HTTP — validación y permisos idénticos.",
                                 "`SagaReconcileJob` en `maintenance` recupera sagas stale: forward recovery, compensación y dead-lettering sobre `SagaInstance`/`SagaStep`.",
@@ -429,6 +530,151 @@ export const translations = {
                         "Metering de cuotas para shares",
                         "Interacciones BOOKING en items compartidos",
                         "Descubrimiento público de conexiones"
+                    ],
+                    metrics: [
+                        { value: "~170", label: "Casos de uso aislados" },
+                        { value: "0", label: "Dependencias en dominio" },
+                        { value: "7", label: "Flujos core de negocio" },
+                        { value: "100%", label: "Contratos tipados" }
+                    ],
+                    lifecycleDiagram: true,
+                    adrs: [
+                        {
+                            title: "ADR-01 · Multi-tenancy: schema compartido vs. DBs aisladas",
+                            problem: "Escalar cientos de organizaciones B2B sin multiplicar los costos operativos ni la complejidad de migraciones de base de datos.",
+                            decision: "Esquema compartido (shared schema) con aislamiento lógico estricto forzado a nivel de repositorio y contexto de ejecución.",
+                            tradeoff: "Menor costo de infraestructura y migraciones atómicas, a cambio de exigir disciplina estricta en tests de integración para evitar fugas de datos entre tenants."
+                        },
+                        {
+                            title: "ADR-02 · Clean Architecture con ~170 casos de uso atómicos",
+                            problem: "Los servicios monolíticos (\"fat services\") se vuelven inmantenibles y difíciles de testear a medida que crece la lógica SaaS.",
+                            decision: "Dividir cada operación de negocio en un use case individual con contratos de entrada/salida inmutables e inversión de dependencias.",
+                            tradeoff: "Mayor cantidad de archivos y boilerplate inicial, pero velocidad de desarrollo constante a largo plazo y tests unitarios en milisegundos sin levantar HTTP ni DB."
+                        },
+                        {
+                            title: "ADR-03 · Idempotencia en billing y webhooks firmados",
+                            problem: "Los reintentos de red de Stripe o eventos duplicados pueden provocar cobros dobles o estados inconsistentes en las suscripciones.",
+                            decision: "Verificación criptográfica de firmas HMAC, registro de event_id procesados en transacción atómica y procesamiento desacoplado.",
+                            tradeoff: "Ligero incremento en la latencia de ingesta del webhook a cambio de consistencia financiera garantizada."
+                        }
+                    ],
+                    simulator: [
+                        {
+                            id: "org-create",
+                            method: "POST",
+                            path: "/v1/organization",
+                            title: "Crear organización (tenant + owner)",
+                            desc: "Bootstrap de un nuevo workspace: crea la organización, siembra los roles template y la membership owner en una sola transacción.",
+                            headers: [
+                                { name: "Authorization", value: "Bearer eyJhbGciOiJIUzI1NiIs…" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "name": "Acme Corp",\n  "organizationType": "company",\n  "timezone": "America/Argentina/Buenos_Aires"\n}`,
+                            steps: [
+                                "Auth middleware: JWT → AuthenticatedUser",
+                                "fastest-validator: schema `organization.create`",
+                                "assertTenantScope: contexto de org resuelto",
+                                "UseCase: OrganizationCreateUseCase → tx atómica"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XK4M2Q",\n  "data": {\n    "id": "org_01J9XK4M2Q",\n    "name": "Acme Corp",\n    "slug": "acme-corp",\n    "organizationType": "company",\n    "ownerMembershipId": "mem_01J9XK4M7R"\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "organization created with owner bootstrap"\n  }\n}`,
+                            errorStatus: 403,
+                            errorStatusText: "Forbidden",
+                            errorBody: `{\n  "status": "error",\n  "code": 403,\n  "name": "ForbiddenError",\n  "message": "Missing permission: organization.create",\n  "errorId": "err_01J9XK4M9T",\n  "jobId": "job_01J9XK4M2Q",\n  "requiredPermission": "organization.create"\n}`
+                        },
+                        {
+                            id: "membership-invite",
+                            method: "POST",
+                            path: "/v1/membership/invite",
+                            title: "Invitar miembro (RBAC + invitación)",
+                            desc: "Valida que el actor solo pueda delegar permisos dentro de su delegation ceiling y respeta los límites del plan antes de emitir la invitación.",
+                            headers: [
+                                { name: "Authorization", value: "Bearer eyJhbGciOiJIUzI1NiIs…" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "email": "ana@acme.dev",\n  "roleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "permissionOverrides": [\n    { "key": "billing.view", "disabled": false }\n  ]\n}`,
+                            steps: [
+                                "permissionMiddleware: `membership.invite`",
+                                "Delegation ceiling: permisos dentro del set del actor",
+                                "Plan limits: max_members · invitation_ttl_hours",
+                                "UseCase: MembershipInviteUseCase → Invitation + email job"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XM8Q1A",\n  "data": {\n    "id": "inv_01J9XM8Q1A",\n    "email": "ana@acme.dev",\n    "roleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n    "status": "pending",\n    "expiresAt": "2026-01-07T12:00:00.000Z"\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "invitation sent"\n  }\n}`,
+                            errorStatus: 403,
+                            errorStatusText: "Forbidden",
+                            errorBody: `{\n  "status": "error",\n  "code": 403,\n  "name": "ForbiddenError",\n  "message": "Permission 'billing.admin' exceeds the actor delegation ceiling",\n  "errorId": "err_01J9XM8Q4B",\n  "jobId": "job_01J9XM8Q1A",\n  "requiredPermission": "membership.invite"\n}`
+                        },
+                        {
+                            id: "billing-webhook",
+                            method: "POST",
+                            path: "/v1/billing/webhook",
+                            title: "Webhook Stripe (invoice.paid)",
+                            desc: "Evento de Stripe: firma HMAC verificada, dedup por stripeEventId en transacción atómica y read models de suscripción actualizados.",
+                            headers: [
+                                { name: "Stripe-Signature", value: "t=1767139200,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "id": "evt_1J9XNB2K7Q",\n  "type": "invoice.paid",\n  "data": {\n    "object": {\n      "id": "in_1J9XNB2K7Q",\n      "subscription": "sub_1J9XNB2K7Q",\n      "amount_paid": 4900,\n      "currency": "usd",\n      "status": "paid"\n    }\n  }\n}`,
+                            steps: [
+                                "billingWebhookMiddleware: verifica firma HMAC-SHA256",
+                                "BillingEvent.stripeEventId → dedup atómico",
+                                "Read models: Subscription + BillingTransaction",
+                                "refreshOrganizationSessionContexts: moduleKeys sin re-login",
+                                "Outbox → WebhookDrainJob (eventos salientes firmados)"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XNB2K7Q",\n  "data": {\n    "received": true,\n    "eventType": "invoice.paid",\n    "billingEventId": "bev_01J9XNB2K7Q",\n    "duplicate": false\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "webhook processed"\n  }\n}`,
+                            errorStatus: 400,
+                            errorStatusText: "Bad Request",
+                            errorBody: `{\n  "status": "error",\n  "code": 400,\n  "name": "BadRequestError",\n  "message": "Invalid webhook signature",\n  "errorId": "err_01J9XNB2M1C",\n  "jobId": "job_01J9XNB2K7Q"\n}`
+                        }
+                    ],
+                    domains: [
+                        {
+                            name: "Auth",
+                            desc: "Autenticación, sesiones JWT, refresh tokens httpOnly, rotación segura y cambio de organización activa.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/auth"
+                        },
+                        {
+                            name: "Workspace",
+                            desc: "Ciclo de vida del tenant: creación, bootstrap con owner, configuración y límites por plan.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/workspace"
+                        },
+                        {
+                            name: "Memberships",
+                            desc: "Invitaciones por email, roles template del catálogo de plataforma y transferencia de ownership.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/memberships"
+                        },
+                        {
+                            name: "Teams",
+                            desc: "Sub-agrupaciones dentro de la organización para grants de ACL granulares por equipo.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/teams"
+                        },
+                        {
+                            name: "Connections",
+                            desc: "Conexiones B2B direccionales entre organizaciones y SharedContainer de solo lectura.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/connections"
+                        },
+                        {
+                            name: "Billing",
+                            desc: "Planes, checkout, asientos (seats) y sincronización idempotente de suscripciones con Stripe.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/billing"
+                        },
+                        {
+                            name: "Webhooks",
+                            desc: "Ingesta verificada de eventos externos (Stripe) y despacho saliente firmado HMAC-SHA256.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/webhooks"
+                        }
+                    ],
+                    deepLinks: [
+                        { label: "Arquitectura general", url: "https://api--ts-template.ezga.dev/docs/architecture/overview" },
+                        { label: "Modelo de datos", url: "https://api--ts-template.ezga.dev/docs/architecture/data-model" },
+                        { label: "Decisiones (ADRs)", url: "https://api--ts-template.ezga.dev/docs/decisions/" },
+                        { label: "Flujos de negocio", url: "https://api--ts-template.ezga.dev/docs/flows/auth" }
                     ],
                     tags: ["TypeScript", "Node.js 22", "Express 5", "Clean Architecture", "PostgreSQL", "Prisma", "Redis", "BullMQ", "MongoDB", "Stripe", "Multi-tenant", "OpenAPI"]
                 },
@@ -743,46 +989,75 @@ export const translations = {
             roadmap: "Roadmap",
             copy: "Copy",
             copied: "Copied!",
+            docsCta: "Explore full documentation",
+            nextProject: "Next project",
+            privateRepoNote: "Private repo · Architecture & contracts documented publicly",
             links: {
                 github: "GitHub",
                 npm: "npm",
                 docs: "Documentation",
                 front: "Front-end"
             },
+            caseStudy: {
+                requestFlow: "Request lifecycle",
+                adrs: "Engineering decisions & trade-offs",
+                simulator: "API contract inspector",
+                request: "Request",
+                pipeline: "Execution pipeline",
+                response: "Response",
+                simulateError: "Simulate error",
+                success: "Success",
+                domains: "Core domains & flows",
+                deepLinks: "Documentation",
+                copyJson: "Copy JSON",
+                problem: "Problem",
+                decision: "Decision",
+                tradeoff: "Trade-off",
+                deepDive: "Deep Dive: architecture & flow diagrams",
+                tabs: {
+                    architecture: "Layers & Clean Architecture",
+                    tenancy: "Auth, RBAC & Tenancy",
+                    comms: "Billing, Webhooks & Jobs",
+                    data: "Data Model"
+                },
+                jumps: [
+                    { label: "01 · Request flow", id: "request-flow" },
+                    { label: "02 · Decisions (ADRs)", id: "adrs" },
+                    { label: "03 · API simulator", id: "inspector" },
+                    { label: "04 · Domains", id: "domains" },
+                    { label: "05 · Deep dive", id: "deep-dive" }
+                ]
+            },
             cards: [
                 {
                     title: "Multi-tenant SaaS (API)",
-                    kind: "Multi-tenant backend template",
-                    desc: "TypeScript backend API for multi-tenant SaaS: Clean Architecture, ~170 use cases with stable contracts, RBAC, Stripe billing and signed webhooks — documented end to end.",
-                    longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — is a TypeScript backend API template built on Clean Architecture, designed as the foundation for production multi-tenant SaaS applications. Each domain is a module with its own manifest, use cases with stable contracts and repositories with explicit per-provider bindings — wiring is validated at boot and fails fast on ambiguous configuration.\n\nThe system implements structural multi-tenant isolation (organizationId + assertTenantScope), scope-based RBAC with a delegation ceiling, JWT sessions with Redis-cached context, Stripe billing (idempotent webhook, local read models and session resync without re-login) and outbound webhooks via a durable outbox with HMAC-SHA256 signatures and an exportable-event catalog.\n\nQuality is verifiable: ~330 test files and ~2,900 cases at 100% coverage running against the real wiring with no external services, OpenAPI generated from the same validation rules the API enforces, a Bruno collection and a VitePress documentation site served at /docs.",
+                    kind: "Multi-tenant backend template · Clean Architecture",
+                    desc: "Production-grade core backend for B2B SaaS products. Built on Clean Architecture with strict per-tenant data isolation, a granular permission engine, payment idempotency and 170+ decoupled use cases.",
+                    longDesc: "Multi-tenant SaaS (API) is a production-grade TypeScript backend API architecture built on Clean Architecture, designed as the foundation for production multi-tenant SaaS applications. Each domain is a module with its own manifest, use cases with stable contracts and repositories with explicit per-provider bindings — wiring is validated at boot and fails fast on ambiguous configuration.\n\nThe system implements structural multi-tenant isolation (organizationId + assertTenantScope), scope-based RBAC with a delegation ceiling, JWT sessions with Redis-cached context, Stripe billing (idempotent webhook, local read models and session resync without re-login) and outbound webhooks via a durable outbox with HMAC-SHA256 signatures and an exportable-event catalog.\n\nQuality is verifiable: **~330 test files and ~2,900 cases at 100% coverage** running against the real wiring with no external services, OpenAPI generated from the same validation rules the API enforces, a Bruno collection and a VitePress documentation site served at /docs.",
                     docsUrl: "https://api--ts-template.ezga.dev/docs/",
                     frontUrl: "https://multitenant-react-template.ezga.dev/",
                     featured: true,
                     snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
                     snippetName: "TaskCreateUseCase.ts",
                     cardDiagram: {
-                        center: "Multi-tenant SaaS",
-                        centerSub: "one codebase · shared schema",
-                        rotation: -45,
-                        nodes: [
-                            { label: "Organization A", sub: "isolated tenant data" },
-                            { label: "Organization B", sub: "isolated tenant data" },
-                            { label: "Organization C", sub: "isolated tenant data" },
-                            { label: "Organization D", sub: "isolated tenant data" }
-                        ]
+                        flow: {
+                            request: "Request",
+                            auth: "Auth / Tenant",
+                            authSub: "resolver · org scope",
+                            guard: "RBAC Guard",
+                            guardSub: "plan · permissions",
+                            useCase: "Use Case",
+                            useCaseSub: "+170 stable IDs",
+                            schema: "Shared Schema",
+                            schemaSub: "Postgres · Prisma",
+                            isolation: "row isolation — every query scoped by organizationId",
+                            isolationSub: "assertTenantScope guards each resource"
+                        }
                     },
                     blocks: [
                         {
-                            title: "Request lifecycle",
-                            body: "Every HTTP request flows through a fixed middleware chain that builds a `Job` object: the central per-request context carrying the sanitized payload, meta (IP, URL, method, request ID), the authenticated user and a Pino child logger. Use cases receive that `Job` — never Express `req`/`res`.",
-                            diagram: {
-                                type: "mermaid",
-                                code: "flowchart LR\n  A[helmet] --> B[cors] --> C[\"express.json<br/>(rawBody)\"] --> D[requestData] --> E[job]\n  E --> F[auth] --> G[authLogger] --> H[rateLimiter] --> I[requestPayload]\n  I --> J[moduleGuard] --> K[planEnforcement] --> L[permission] --> M[validation]\n  M --> N[useCase] --> O[\"end\"] --> P[sendJson]\n  N -.->|on error| Q[errorMiddleware]",
-                                foot: "public routes skip auth, permission and the plan/module gates"
-                            }
-                        },
-                        {
                             title: "Layered architecture",
+                            tab: "architecture",
                             body: "Strict Clean Architecture: `modules/` (domains) depends on `lib/` and `core`, never on `http/`. Each domain is a module with its own manifest declaring `kind`, `audience` (tenant | platform | internal) and `consumes` — cross-module dependencies are declared and validated at boot. The ~170 use cases register under stable IDs in `applicationManifest`, so HTTP, OpenAPI, workers and the frontend all resolve by ID: renaming a class never breaks the contract.",
                             diagram: {
                                 type: "mermaid",
@@ -797,6 +1072,7 @@ export const translations = {
                         },
                         {
                             title: "Access model: RBAC + ACL",
+                            tab: "tenancy",
                             body: "The system combines three authorization mechanisms evaluated in layers, each documented as an ADR.",
                             diagram: {
                                 type: "mermaid",
@@ -812,15 +1088,22 @@ export const translations = {
                         },
                         {
                             title: "Identity & tenants",
+                            tab: "tenancy",
                             body: "The identity core models tenancy as aggregates: a `User` holds `Membership`s inside `Organization`s; each membership is classified by `MembershipType`, assigned a platform-catalog `Role` and can carry `MembershipPermission` overrides. `Session`s bind user+membership and cache the context in Redis; `Invitation`s are created by email and only activate the account on accept.",
                             diagram: {
                                 type: "mermaid",
                                 code: "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
                                 foot: "identity & tenancy schema"
-                            }
+                            },
+                            items: [
+                                "Tenancy is structural: `organizationId` + `assertTenantScope` as the first statement of every org-scoped use case.",
+                                "GLOBAL permissions are implicit (never stored) and OWNER is non-delegable — ownership derives from the role.",
+                                "Every role/permission change calls `refreshMembershipSessionContexts`: live sessions update without re-login."
+                            ]
                         },
                         {
                             title: "B2B connections",
+                            tab: "tenancy",
                             body: "Cross-tenant collaboration ships as a satellite `connections` module without weakening isolation: directional `OrganizationConnection` (requester→provider, found by org `slug`) with lifecycle `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, and `SharedContainer` as a read-only grant of a `Container` plus its full subtree — the share IS the grant, provider ACLs don't apply to consumers.",
                             diagram: {
                                 type: "mermaid",
@@ -834,6 +1117,7 @@ export const translations = {
                         },
                         {
                             title: "Data model",
+                            tab: "data",
                             body: "Postgres via Prisma as the transactional source of truth, Redis for sessions and grant caching, MongoDB as an optional audit provider (selected via `AUDIT_PROVIDER`). The workspace is a polymorphic `ItemType → Container → Item` engine: `ItemType` defines a JSON-Schema `fieldSchema`, `Container` nests hierarchically with `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) and `Item` validates `customFields` against its type's schema. `Team`/`TeamMember` group memberships for ACL grants; `Note` anchors to resources via soft-refs.",
                             diagram: {
                                 type: "mermaid",
@@ -848,7 +1132,8 @@ export const translations = {
                         },
                         {
                             title: "Outbound webhooks",
-                            body: "Every exportable domain event is mirrored into `OutboxEvent` via a `subscribeAll` publisher (dual-write) and drained by `WebhookDrainJob` from the `webhooks` queue: HMAC-SHA256 signed POSTs, at-least-once delivery and exponential backoff. `WebhookEndpoint` requires a non-empty list of events from the `WebhookEventDefinition` catalog — new events are non-exportable by default and the publisher skips them before persisting.",
+                            tab: "comms",
+                            body: "Every exportable domain event is mirrored into `OutboxEvent` via a `subscribeAll` publisher (dual-write) and drained by `WebhookDrainJob` from the `webhooks` queue: HMAC-SHA256 signed POSTs, at-least-once delivery and exponential backoff. `WebhookEndpoint` requires a non-empty list of events from the `WebhookEventDefinition` catalog — new events are non-exportable by default and the publisher skips them before persisting. Proration and billing-cycle math uses exact-decimal arithmetic — no floating-point errors.",
                             diagram: {
                                 type: "mermaid",
                                 code: "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
@@ -857,6 +1142,7 @@ export const translations = {
                         },
                         {
                             title: "Jobs, events & integrations",
+                            tab: "comms",
                             items: [
                                 "BullMQ with 3 queues (`emails`, `maintenance`, `webhooks`) derived from manifests; workers resolve stable use-case IDs through the same factory as HTTP — identical validation and permissions.",
                                 "`SagaReconcileJob` on `maintenance` recovers stale sagas: forward recovery, compensation and dead-lettering over `SagaInstance`/`SagaStep`.",
@@ -899,6 +1185,151 @@ export const translations = {
                         "Quota metering for shared containers",
                         "BOOKING interactions on shared items",
                         "Public connection discovery"
+                    ],
+                    metrics: [
+                        { value: "~170", label: "Isolated use cases" },
+                        { value: "0", label: "Domain dependencies" },
+                        { value: "7", label: "Core business flows" },
+                        { value: "100%", label: "Typed contracts" }
+                    ],
+                    lifecycleDiagram: true,
+                    adrs: [
+                        {
+                            title: "ADR-01 · Multi-tenancy: shared schema vs. isolated DBs",
+                            problem: "Scaling hundreds of B2B organizations without multiplying operational costs or database migration complexity.",
+                            decision: "Shared schema with strict logical isolation enforced at the repository and execution-context level.",
+                            tradeoff: "Lower infrastructure cost and atomic migrations, in exchange for strict discipline in integration tests to prevent cross-tenant data leaks."
+                        },
+                        {
+                            title: "ADR-02 · Clean Architecture with ~170 atomic use cases",
+                            problem: "Monolithic \"fat services\" become unmaintainable and hard to test as SaaS business logic grows.",
+                            decision: "Split every business operation into an individual use case with immutable input/output contracts and dependency inversion.",
+                            tradeoff: "More files and initial boilerplate, but constant long-term development speed and millisecond unit tests with no HTTP or DB."
+                        },
+                        {
+                            title: "ADR-03 · Billing idempotency and signed webhooks",
+                            problem: "Stripe network retries or duplicate events can cause double charges or inconsistent subscription state.",
+                            decision: "Cryptographic HMAC signature verification, atomic recording of processed event_ids and decoupled processing.",
+                            tradeoff: "A slight increase in webhook ingestion latency in exchange for guaranteed financial consistency."
+                        }
+                    ],
+                    simulator: [
+                        {
+                            id: "org-create",
+                            method: "POST",
+                            path: "/v1/organization",
+                            title: "Create organization (tenant + owner)",
+                            desc: "Bootstraps a new workspace: creates the organization, seeds template roles and the owner membership in a single transaction.",
+                            headers: [
+                                { name: "Authorization", value: "Bearer eyJhbGciOiJIUzI1NiIs…" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "name": "Acme Corp",\n  "organizationType": "company",\n  "timezone": "America/Argentina/Buenos_Aires"\n}`,
+                            steps: [
+                                "Auth middleware: JWT → AuthenticatedUser",
+                                "fastest-validator: `organization.create` schema",
+                                "assertTenantScope: org context resolved",
+                                "UseCase: OrganizationCreateUseCase → atomic tx"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XK4M2Q",\n  "data": {\n    "id": "org_01J9XK4M2Q",\n    "name": "Acme Corp",\n    "slug": "acme-corp",\n    "organizationType": "company",\n    "ownerMembershipId": "mem_01J9XK4M7R"\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "organization created with owner bootstrap"\n  }\n}`,
+                            errorStatus: 403,
+                            errorStatusText: "Forbidden",
+                            errorBody: `{\n  "status": "error",\n  "code": 403,\n  "name": "ForbiddenError",\n  "message": "Missing permission: organization.create",\n  "errorId": "err_01J9XK4M9T",\n  "jobId": "job_01J9XK4M2Q",\n  "requiredPermission": "organization.create"\n}`
+                        },
+                        {
+                            id: "membership-invite",
+                            method: "POST",
+                            path: "/v1/membership/invite",
+                            title: "Invite member (RBAC + invitation)",
+                            desc: "Validates that the actor can only delegate permissions within their delegation ceiling and respects plan limits before issuing the invitation.",
+                            headers: [
+                                { name: "Authorization", value: "Bearer eyJhbGciOiJIUzI1NiIs…" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "email": "ana@acme.dev",\n  "roleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "permissionOverrides": [\n    { "key": "billing.view", "disabled": false }\n  ]\n}`,
+                            steps: [
+                                "permissionMiddleware: `membership.invite`",
+                                "Delegation ceiling: permissions within the actor's set",
+                                "Plan limits: max_members · invitation_ttl_hours",
+                                "UseCase: MembershipInviteUseCase → Invitation + email job"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XM8Q1A",\n  "data": {\n    "id": "inv_01J9XM8Q1A",\n    "email": "ana@acme.dev",\n    "roleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n    "status": "pending",\n    "expiresAt": "2026-01-07T12:00:00.000Z"\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "invitation sent"\n  }\n}`,
+                            errorStatus: 403,
+                            errorStatusText: "Forbidden",
+                            errorBody: `{\n  "status": "error",\n  "code": 403,\n  "name": "ForbiddenError",\n  "message": "Permission 'billing.admin' exceeds the actor delegation ceiling",\n  "errorId": "err_01J9XM8Q4B",\n  "jobId": "job_01J9XM8Q1A",\n  "requiredPermission": "membership.invite"\n}`
+                        },
+                        {
+                            id: "billing-webhook",
+                            method: "POST",
+                            path: "/v1/billing/webhook",
+                            title: "Stripe webhook (invoice.paid)",
+                            desc: "Stripe event: HMAC signature verified, dedup by stripeEventId in an atomic transaction and subscription read models updated.",
+                            headers: [
+                                { name: "Stripe-Signature", value: "t=1767139200,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd" },
+                                { name: "Content-Type", value: "application/json" }
+                            ],
+                            body: `{\n  "id": "evt_1J9XNB2K7Q",\n  "type": "invoice.paid",\n  "data": {\n    "object": {\n      "id": "in_1J9XNB2K7Q",\n      "subscription": "sub_1J9XNB2K7Q",\n      "amount_paid": 4900,\n      "currency": "usd",\n      "status": "paid"\n    }\n  }\n}`,
+                            steps: [
+                                "billingWebhookMiddleware: verifies HMAC-SHA256 signature",
+                                "BillingEvent.stripeEventId → atomic dedup",
+                                "Read models: Subscription + BillingTransaction",
+                                "refreshOrganizationSessionContexts: moduleKeys without re-login",
+                                "Outbox → WebhookDrainJob (signed outbound events)"
+                            ],
+                            responseStatus: 200,
+                            responseStatusText: "OK",
+                            responseBody: `{\n  "status": "success",\n  "jobId": "job_01J9XNB2K7Q",\n  "data": {\n    "received": true,\n    "eventType": "invoice.paid",\n    "billingEventId": "bev_01J9XNB2K7Q",\n    "duplicate": false\n  },\n  "metadata": {\n    "attempts": 1,\n    "message": "webhook processed"\n  }\n}`,
+                            errorStatus: 400,
+                            errorStatusText: "Bad Request",
+                            errorBody: `{\n  "status": "error",\n  "code": 400,\n  "name": "BadRequestError",\n  "message": "Invalid webhook signature",\n  "errorId": "err_01J9XNB2M1C",\n  "jobId": "job_01J9XNB2K7Q"\n}`
+                        }
+                    ],
+                    domains: [
+                        {
+                            name: "Auth",
+                            desc: "Authentication, JWT sessions, httpOnly refresh tokens, secure rotation and active-organization switching.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/auth"
+                        },
+                        {
+                            name: "Workspace",
+                            desc: "Tenant lifecycle: creation, owner bootstrap, configuration and plan-based limits.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/workspace"
+                        },
+                        {
+                            name: "Memberships",
+                            desc: "Email invitations, platform-catalog template roles and ownership transfer.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/memberships"
+                        },
+                        {
+                            name: "Teams",
+                            desc: "Sub-groupings inside the organization for granular per-team ACL grants.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/teams"
+                        },
+                        {
+                            name: "Connections",
+                            desc: "Directional B2B connections between organizations and read-only SharedContainer grants.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/connections"
+                        },
+                        {
+                            name: "Billing",
+                            desc: "Plans, checkout, seats and idempotent subscription sync with Stripe.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/billing"
+                        },
+                        {
+                            name: "Webhooks",
+                            desc: "Verified ingestion of external events (Stripe) and HMAC-SHA256-signed outbound dispatch.",
+                            href: "https://api--ts-template.ezga.dev/docs/flows/webhooks"
+                        }
+                    ],
+                    deepLinks: [
+                        { label: "Architecture overview", url: "https://api--ts-template.ezga.dev/docs/architecture/overview" },
+                        { label: "Data model", url: "https://api--ts-template.ezga.dev/docs/architecture/data-model" },
+                        { label: "Decisions (ADRs)", url: "https://api--ts-template.ezga.dev/docs/decisions/" },
+                        { label: "Business flows", url: "https://api--ts-template.ezga.dev/docs/flows/auth" }
                     ],
                     tags: ["TypeScript", "Node.js 22", "Express 5", "Clean Architecture", "PostgreSQL", "Prisma", "Redis", "BullMQ", "MongoDB", "Stripe", "Multi-tenant", "OpenAPI"]
                 },

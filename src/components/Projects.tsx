@@ -4,6 +4,7 @@ import { Section } from './Section';
 import { projectSlug } from '../projectSlug';
 import { MermaidDiagram } from './MermaidDiagram';
 import { RadialDiagram } from './RadialDiagram';
+import { FlowDiagram } from './FlowDiagram';
 import type { ProjectCard, Translations } from '../i18n';
 
 type ProjectsT = Translations['projects'];
@@ -47,7 +48,19 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
           </a>
         </div>
 
-        {card.cardDiagram && typeof card.cardDiagram === 'object' ? (
+        {card.cardDiagram && typeof card.cardDiagram === 'object' && 'flow' in card.cardDiagram ? (
+          <div className="project-diagram">
+            <div className="project-code-bar">
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-name">request-flow.svg</span>
+            </div>
+            <div className="project-diagram-body project-diagram-body-flow">
+              <FlowDiagram flow={card.cardDiagram.flow} />
+            </div>
+          </div>
+        ) : card.cardDiagram && typeof card.cardDiagram === 'object' ? (
           <div className="project-diagram">
             <div className="project-code-bar">
               <span className="project-code-dot" />
