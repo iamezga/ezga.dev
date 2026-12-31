@@ -1,0 +1,276 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useApp } from '../context/AppContext';
+import { projectSlug } from '../projectSlug';
+import type { ProjectCard, Translations } from '../i18n';
+
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return hash;
+}
+
+function ArrowIcon() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M7 17 17 7M9 7h8v8" />
+    </svg>
+  );
+}
+
+function HighlightText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((seg, idx) =>
+        seg.startsWith('**') ? (
+          <strong key={idx}>{seg.slice(2, -2)}</strong>
+        ) : (
+          seg
+        ),
+      )}
+    </>
+  );
+}
+
+function ProjectLinks({ card, p }: { card: ProjectCard; p: Translations['projects'] }) {
+  return (
+    <div className="project-links">
+      {card.url && (
+        <a className="project-link" href={card.url} target="_blank" rel="noopener noreferrer">
+          {p.links.github}
+          <ArrowIcon />
+        </a>
+      )}
+      {card.npmUrl && (
+        <a className="project-link" href={card.npmUrl} target="_blank" rel="noopener noreferrer">
+          {p.links.npm}
+          <ArrowIcon />
+        </a>
+      )}
+      {card.docsUrl && (
+        <a className="project-link" href={card.docsUrl} target="_blank" rel="noopener noreferrer">
+          {p.links.docs}
+          <ArrowIcon />
+        </a>
+      )}
+    </div>
+  );
+}
+
+function CodeWindow({ snippet, name }: { snippet: string; name: string }) {
+  return (
+    <div className="project-code">
+      <div className="project-code-bar">
+        <span className="project-code-dot" />
+        <span className="project-code-dot" />
+        <span className="project-code-dot" />
+        <span className="project-code-name">{name}</span>
+      </div>
+      <pre>
+        <code>
+          {snippet.split('\n').map((line, i) =>
+            line.trimStart().startsWith('//') ? (
+              <span key={i} className="tok-com">
+                {line}
+                {'\n'}
+              </span>
+            ) : (
+              <span key={i}>
+                {line}
+                {'\n'}
+              </span>
+            ),
+          )}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+function InstallCmd({ cmd, copyLabel, copiedLabel }: { cmd: string; copyLabel: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  return (
+    <div className="pd-install">
+      <code className="pd-install-cmd">{cmd}</code>
+      <button type="button" className="pd-install-copy" onClick={onCopy}>
+        {copied ? copiedLabel : copyLabel}
+      </button>
+    </div>
+  );
+}
+
+export function ProjectDetail() {
+  const { t } = useApp();
+  const p = t.projects;
+  const hash = useHash();
+  const slug = hash.startsWith('#project/') ? hash.slice('#project/'.length) : null;
+  const card = slug ? p.cards.find((c) => projectSlug(c.title) === slug) : undefined;
+
+  useEffect(() => {
+    if (!card) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') window.location.hash = 'projects';
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [card]);
+
+  return (
+    <AnimatePresence>
+      {card && slug && (
+        <motion.div
+          key={slug}
+          className="project-overlay"
+          role="dialog"
+          aria-modal="true"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="container project-detail-wrap">
+            <a className="project-back" href="#projects">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M19 12H5m7-7-7 7 7 7" />
+              </svg>
+              {p.back}
+            </a>
+
+            <header className="pd-head">
+              {card.kind && <span className="project-kind">{card.kind}</span>}
+              <h1 className="pd-title">{card.title}</h1>
+              <ProjectLinks card={card} p={p} />
+            </header>
+
+            <div className="pd-main">
+              <section className="pd-block section--project">
+                <h2 className="pd-label">{p.overview}</h2>
+                {(card.longDesc ?? card.desc)
+                  .split('\n\n')
+                  .map((para, i) => (
+                    <p className="pd-desc" key={i}>
+                      {para}
+                    </p>
+                  ))}
+                {card.tags && card.tags.length > 0 && (
+                  <div className="exp-detail-tags pd-overview-tags">
+                    {card.tags.map((tag) => (
+                      <span className="chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {card.installCmd && (
+                <section className="pd-block section--project">
+                  <InstallCmd cmd={card.installCmd} copyLabel={p.copy} copiedLabel={p.copied} />
+                </section>
+              )}
+
+              {card.examples && card.examples.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.examples}</h2>
+                  <div className="pd-examples">
+                    {card.examples.map((ex) => (
+                      <CodeWindow key={ex.name} snippet={ex.code} name={ex.name} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {card.api && card.api.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.api}</h2>
+                  <div className="pd-table">
+                    {card.api.map((row) => (
+                      <div className="pd-table-row" key={row.area}>
+                        <span className="pd-table-key">{row.area}</span>
+                        <span className="pd-table-val">{row.exports}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {card.compat && card.compat.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.compat}</h2>
+                  <div className="pd-table">
+                    {card.compat.map((row) => (
+                      <div className="pd-table-row" key={row.family}>
+                        <span className="pd-table-key">{row.family}</span>
+                        <span className="pd-table-val">{row.behavior}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {card.highlights && card.highlights.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.highlights}</h2>
+                  <ul className="exp-detail-hits pd-hits">
+                    {card.highlights.map((h) => (
+                      <li key={h.lead}>
+                        <strong>{h.lead}</strong> <HighlightText text={h.text} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {card.facts && card.facts.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.conventions}</h2>
+                  <div className="pd-facts">
+                    {card.facts.map((f) => (
+                      <div className="fact" key={f.k}>
+                        <span>{f.k}</span>
+                        <span>{f.v}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {card.roadmap && card.roadmap.length > 0 && (
+                <section className="pd-block section--project">
+                  <h2 className="pd-label">{p.roadmap}</h2>
+                  <div className="exp-detail-tags">
+                    {card.roadmap.map((r) => (
+                      <span className="chip" key={r}>
+                        {r}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

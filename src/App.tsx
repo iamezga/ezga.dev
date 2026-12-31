@@ -6,6 +6,7 @@ import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Stack } from './components/Stack';
 import { Projects } from './components/Projects';
+import { ProjectDetail } from './components/ProjectDetail';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 
@@ -32,6 +33,7 @@ export default function App() {
         <Projects />
         <Contact />
       </main>
+      <ProjectDetail />
       <Footer />
     </AppProvider>
   );

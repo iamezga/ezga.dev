@@ -1,5 +1,40 @@
 export type Lang = "es" | "en";
 
+export interface ProjectHighlight {
+    lead: string;
+    text: string;
+}
+
+export interface ProjectApiArea {
+    area: string;
+    exports: string;
+}
+
+export interface ProjectCompatRow {
+    family: string;
+    behavior: string;
+}
+
+export interface ProjectCard {
+    title: string;
+    desc: string;
+    longDesc?: string;
+    kind?: string;
+    url?: string;
+    npmUrl?: string;
+    docsUrl?: string;
+    featured?: boolean;
+    snippet?: string;
+    installCmd?: string;
+    api?: ProjectApiArea[];
+    compat?: ProjectCompatRow[];
+    examples?: { name: string; code: string }[];
+    highlights?: ProjectHighlight[];
+    facts?: { k: string; v: string }[];
+    roadmap?: string[];
+    tags?: string[];
+}
+
 export const translations = {
     es: {
         nav: {
@@ -201,10 +236,96 @@ export const translations = {
             index: "03",
             title: "Proyectos",
             soon: "Próximamente",
+            view: "Ver proyecto",
+            back: "Volver a proyectos",
+            overview: "Sobre el proyecto",
+            api: "API pública",
+            compat: "Compatibilidad",
+            examples: "Ejemplos de uso",
+            highlights: "Puntos clave",
+            conventions: "Convenciones y estándares",
+            roadmap: "Roadmap",
+            copy: "Copiar",
+            copied: "¡Copiado!",
+            links: {
+                github: "GitHub",
+                npm: "npm",
+                docs: "Documentación"
+            },
             cards: [
                 {
-                    title: "Proyecto uno",
-                    desc: "Descripción del proyecto próximamente."
+                    title: "financial-fns",
+                    kind: "Paquete npm",
+                    desc: "Funciones financieras para TypeScript: aritmética decimal exacta sin dependencias, préstamos, anualidades, flujos de caja, depreciación, calendarios, renta fija y letras del tesoro.",
+                    longDesc: "financial-fns ofrece aritmética decimal, préstamos, anualidades, flujos de caja, depreciación, calendarios, renta fija, letras del tesoro y APIs de solvers deterministas para aplicaciones Node.js.\n\nEl paquete no tiene dependencias de runtime: la aritmética decimal está implementada por la propia clase Decimal de la librería, por lo que las aplicaciones no necesitan Decimal.js ni ningún otro paquete decimal.\n\nEl paquete tiene un root export 1.x congelado. Preserva el comportamiento legacy number/NaN y ofrece APIs *Strict aditivas para validación explícita y resultados estructurados de los solvers.",
+                    url: "https://github.com/iamezga/financial-fns",
+                    npmUrl: "https://www.npmjs.com/package/financial-fns",
+                    docsUrl: "https://iamezga.github.io/financial-fns/",
+                    featured: true,
+                    snippet: "import { xirr } from 'financial-fns'\n\nconst annualRate = xirr(\n  [-10000, 2750, 4250, 3250, 2750],\n  paymentDates,\n)\n\n// 0.3734… — TIR anualizada",
+                    installCmd: "npm install financial-fns",
+                    api: [
+                        { area: "Annualidades y valor temporal", exports: "pv · pmt · ipmt · ppmt · amortizationSchedule · fv · fvSchedule · nper · effect" },
+                        { area: "Tasas internas de retorno", exports: "irr · irrStrict · mirr · xirr · xirrStrict" },
+                        { area: "Valor presente", exports: "npv · npvStrict · xnpv · xnpvStrict" },
+                        { area: "Depreciación", exports: "sln · syd · db · ddb · vdb" },
+                        { area: "Renta fija", exports: "macaulayDuration · modifiedDuration · convexity" },
+                        { area: "Bonos", exports: "bondAccruedInterest · bondDirtyPrice · bondCleanPrice · bondYtm (+Strict)" },
+                        { area: "Letras del tesoro", exports: "treasuryBillDiscountRate · treasuryBillInvestmentYield · treasuryBillMoneyMarketYield" },
+                        { area: "Préstamos", exports: "loanRemainingBalance · loanTotalInterest · loanTotalPayments · loanBalloonPayment" },
+                        { area: "Calendarios y day-counts", exports: "dayCount* · addCalendar* · isCalendarBusinessDay" },
+                        { area: "Decimal y dinero", exports: "Decimal · quantizeStrict · roundStrict · formatMoney" },
+                        { area: "Flujos de caja", exports: "cashFlowsEqual · cashFlowSignChanges · cumulativeCashFlows · discountedCashFlowSummary" },
+                        { area: "Solvers y errores", exports: "SolverResult · FinancialError · RootSelection" }
+                    ],
+                    compat: [
+                        { family: "APIs numéricas legacy", behavior: "Devuelven NaN · tipo number" },
+                        { family: "IRR / XIRR / RATE *Strict", behavior: "FinancialError · SolverResult.status" },
+                        { family: "APIs de dominio *Strict", behavior: "FinancialError · resultado estricto" }
+                    ],
+                    highlights: [
+                        {
+                            lead: "Decimal exacto, cero dependencias:",
+                            text: "Aritmética decimal implementada con una clase Decimal propia — sin Decimal.js ni ningún paquete de runtime adicional."
+                        },
+                        {
+                            lead: "API legacy y estricta:",
+                            text: "Raíz 1.x congelada que preserva la compatibilidad number/NaN, más variantes *Strict con validación explícita y resultados estructurados para solvers como IRR y XIRR."
+                        },
+                        {
+                            lead: "Calidad verificable:",
+                            text: "Vectores dorados públicos, snapshots de API, smoke tests del paquete y gates de cobertura del 100%, con CI de seguridad y mutation testing."
+                        }
+                    ],
+                    tags: ["TypeScript", "Node.js ≥ 20", "ESM + CJS", "npm", "Cero dependencias"],
+                    examples: [
+                        {
+                            name: "esm.mjs",
+                            code: "import { xirr, irrStrict, pmt } from 'financial-fns'\n\nconst dates = [\n  new Date('2008-01-01'),\n  new Date('2008-03-01'),\n  new Date('2008-10-30'),\n  new Date('2009-02-15'),\n  new Date('2009-04-01'),\n]\n\nxirr([-10000, 2750, 4250, 3250, 2750], dates)\n// → 0.3734… (TIR anualizada)\n\nirrStrict([-100, 110])\n// → SolverResult { status: 'converged', root: 0.1 }"
+                        },
+                        {
+                            name: "commonjs.cjs",
+                            code: "const { npv, pmt, dayCountFractionStrict } = require('financial-fns')\n\nnpv([-100, 110], 0.1)\n// → 0 (convención period-zero)\n\npmt(0.05 / 12, 120, 10000)\n// → cuota mensual de un préstamo\n\ndayCountFractionStrict(from, to, { dayCount: '30/360-us' })"
+                        }
+                    ],
+                    facts: [
+                        { k: "Runtime", v: "Node.js ≥ 20 · ESM + CJS" },
+                        { k: "Fechas", v: "UTC · 6 day-counts explícitos" },
+                        { k: "Signos", v: "− salida · + entrada" },
+                        { k: "Timing", v: "dueDateType 0/1 explícito" },
+                        { k: "Redondeo", v: "8 modos · halfExpand default" },
+                        { k: "Solvers", v: "SolverResult · 5 estados" },
+                        { k: "Errores", v: "FinancialError con códigos" },
+                        { k: "API", v: "1.x congelada · number/NaN OK" }
+                    ],
+                    roadmap: [
+                        "Amortización francesa (EMI) y alemana",
+                        "Tasas variables indexadas con resets",
+                        "Leasing con valor residual",
+                        "Coste efectivo TCEA / TAE / APR",
+                        "Ledger de préstamo y prepago",
+                        "Crédito revolving y mínimo de pago"
+                    ]
                 },
                 {
                     title: "Proyecto dos",
@@ -214,7 +335,7 @@ export const translations = {
                     title: "Proyecto tres",
                     desc: "Descripción del proyecto próximamente."
                 }
-            ]
+            ] as ProjectCard[]
         },
         contact: {
             index: "04",
@@ -431,10 +552,96 @@ export const translations = {
             index: "03",
             title: "Projects",
             soon: "Coming soon",
+            view: "View project",
+            back: "Back to projects",
+            overview: "About the project",
+            api: "Public API",
+            compat: "Compatibility",
+            examples: "Usage examples",
+            highlights: "Key points",
+            conventions: "Conventions & standards",
+            roadmap: "Roadmap",
+            copy: "Copy",
+            copied: "Copied!",
+            links: {
+                github: "GitHub",
+                npm: "npm",
+                docs: "Documentation"
+            },
             cards: [
                 {
-                    title: "Project one",
-                    desc: "Project description coming soon."
+                    title: "financial-fns",
+                    kind: "npm package",
+                    desc: "Financial functions for TypeScript: exact decimal arithmetic with zero dependencies — loans, annuities, cash flows, depreciation, calendars, fixed income and treasury bills.",
+                    longDesc: "financial-fns provides decimal arithmetic, loans, annuities, cash flows, depreciation, calendars, fixed income, treasury bills and deterministic solver APIs for Node.js applications.\n\nThe package has no runtime dependencies. Decimal arithmetic is implemented by the library's own Decimal class, so applications do not need Decimal.js or another decimal package to use it.\n\nThe package has a frozen 1.x root export. It preserves legacy number/NaN behavior and offers additive *Strict APIs for explicit validation and structured solver results.",
+                    url: "https://github.com/iamezga/financial-fns",
+                    npmUrl: "https://www.npmjs.com/package/financial-fns",
+                    docsUrl: "https://iamezga.github.io/financial-fns/",
+                    featured: true,
+                    snippet: "import { xirr } from 'financial-fns'\n\nconst annualRate = xirr(\n  [-10000, 2750, 4250, 3250, 2750],\n  paymentDates,\n)\n\n// 0.3734… — annualized IRR",
+                    installCmd: "npm install financial-fns",
+                    api: [
+                        { area: "Annuities & time value", exports: "pv · pmt · ipmt · ppmt · amortizationSchedule · fv · fvSchedule · nper · effect" },
+                        { area: "Internal return rates", exports: "irr · irrStrict · mirr · xirr · xirrStrict" },
+                        { area: "Present value", exports: "npv · npvStrict · xnpv · xnpvStrict" },
+                        { area: "Depreciation", exports: "sln · syd · db · ddb · vdb" },
+                        { area: "Fixed income", exports: "macaulayDuration · modifiedDuration · convexity" },
+                        { area: "Bonds", exports: "bondAccruedInterest · bondDirtyPrice · bondCleanPrice · bondYtm (+Strict)" },
+                        { area: "Treasury bills", exports: "treasuryBillDiscountRate · treasuryBillInvestmentYield · treasuryBillMoneyMarketYield" },
+                        { area: "Loans", exports: "loanRemainingBalance · loanTotalInterest · loanTotalPayments · loanBalloonPayment" },
+                        { area: "Calendars & day counts", exports: "dayCount* · addCalendar* · isCalendarBusinessDay" },
+                        { area: "Decimal & money", exports: "Decimal · quantizeStrict · roundStrict · formatMoney" },
+                        { area: "Cash flows", exports: "cashFlowsEqual · cashFlowSignChanges · cumulativeCashFlows · discountedCashFlowSummary" },
+                        { area: "Solvers & errors", exports: "SolverResult · FinancialError · RootSelection" }
+                    ],
+                    compat: [
+                        { family: "Legacy numeric APIs", behavior: "Return NaN · number type" },
+                        { family: "IRR / XIRR / RATE *Strict", behavior: "FinancialError · SolverResult.status" },
+                        { family: "Strict domain APIs", behavior: "FinancialError · strict result" }
+                    ],
+                    highlights: [
+                        {
+                            lead: "Exact decimals, zero dependencies:",
+                            text: "Decimal arithmetic implemented with a custom Decimal class — no Decimal.js or any other runtime package required."
+                        },
+                        {
+                            lead: "Legacy and strict APIs:",
+                            text: "Frozen 1.x root preserving number/NaN compatibility, plus *Strict variants with explicit validation and structured solver results for IRR, XIRR and more."
+                        },
+                        {
+                            lead: "Verifiable quality:",
+                            text: "Public golden vectors, API snapshots, package smoke tests and 100% coverage gates, backed by security CI and mutation testing."
+                        }
+                    ],
+                    tags: ["TypeScript", "Node.js ≥ 20", "ESM + CJS", "npm", "Zero dependencies"],
+                    examples: [
+                        {
+                            name: "esm.mjs",
+                            code: "import { xirr, irrStrict, pmt } from 'financial-fns'\n\nconst dates = [\n  new Date('2008-01-01'),\n  new Date('2008-03-01'),\n  new Date('2008-10-30'),\n  new Date('2009-02-15'),\n  new Date('2009-04-01'),\n]\n\nxirr([-10000, 2750, 4250, 3250, 2750], dates)\n// → 0.3734… (annualized IRR)\n\nirrStrict([-100, 110])\n// → SolverResult { status: 'converged', root: 0.1 }"
+                        },
+                        {
+                            name: "commonjs.cjs",
+                            code: "const { npv, pmt, dayCountFractionStrict } = require('financial-fns')\n\nnpv([-100, 110], 0.1)\n// → 0 (period-zero convention)\n\npmt(0.05 / 12, 120, 10000)\n// → monthly payment of a loan\n\ndayCountFractionStrict(from, to, { dayCount: '30/360-us' })"
+                        }
+                    ],
+                    facts: [
+                        { k: "Runtime", v: "Node.js ≥ 20 · ESM + CJS" },
+                        { k: "Dates", v: "UTC · 6 explicit day-counts" },
+                        { k: "Signs", v: "− outflow · + inflow" },
+                        { k: "Timing", v: "dueDateType 0/1 explicit" },
+                        { k: "Rounding", v: "8 modes · halfExpand default" },
+                        { k: "Solvers", v: "SolverResult · 5 states" },
+                        { k: "Errors", v: "FinancialError with codes" },
+                        { k: "API", v: "Frozen 1.x · number/NaN OK" }
+                    ],
+                    roadmap: [
+                        "French (EMI) and German amortization",
+                        "Indexed variable rates with resets",
+                        "Leasing with residual value",
+                        "Effective cost TCEA / TAE / APR",
+                        "Loan ledger and prepayments",
+                        "Revolving credit and minimum payment"
+                    ]
                 },
                 {
                     title: "Project two",
@@ -444,7 +651,7 @@ export const translations = {
                     title: "Project three",
                     desc: "Project description coming soon."
                 }
-            ]
+            ] as ProjectCard[]
         },
         contact: {
             index: "04",
