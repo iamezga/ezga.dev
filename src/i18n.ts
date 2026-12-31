@@ -44,6 +44,7 @@ export interface ProjectCard {
     url?: string;
     npmUrl?: string;
     docsUrl?: string;
+    frontUrl?: string;
     featured?: boolean;
     snippet?: string;
     snippetName?: string;
@@ -275,7 +276,8 @@ export const translations = {
             links: {
                 github: "GitHub",
                 npm: "npm",
-                docs: "Documentación"
+                docs: "Documentación",
+                front: "Front-end"
             },
             cards: [
                 {
@@ -284,6 +286,7 @@ export const translations = {
                     desc: "API backend en TypeScript para SaaS multi-tenant: Clean Architecture, ~170 use cases con contratos estables, RBAC, billing con Stripe y webhooks firmados — documentada end-to-end.",
                     longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — es una plantilla de API backend para TypeScript construida sobre Clean Architecture, diseñada como base de aplicaciones SaaS multi-tenant en producción. Cada dominio es un módulo con manifiesto propio, casos de uso con contratos estables y repositorios con bindings explícitos por proveedor — el wiring se valida al arrancar y falla rápido ante configuraciones ambiguas.\n\nEl sistema implementa aislamiento multi-tenant estructural (organizationId + assertTenantScope), RBAC con permisos por scope y techo de delegación, sesiones JWT con contexto cacheado en Redis, billing con Stripe (webhook idempotente, read models y resync de sesiones sin re-login) y webhooks salientes vía outbox durable con firma HMAC-SHA256 y catálogo de eventos exportables.\n\nLa calidad es verificable: ~330 archivos de test y ~2.900 casos al 100% de cobertura ejecutándose contra el wiring real sin servicios externos, OpenAPI generado desde las mismas reglas de validación que enforce la API, una colección Bruno y un sitio de documentación VitePress servido en /docs.",
                     docsUrl: "https://api--ts-template.ezga.dev/docs/",
+                    frontUrl: "https://multitenant-react-template.ezga.dev/",
                     featured: true,
                     snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
                     snippetName: "TaskCreateUseCase.ts",
@@ -743,7 +746,8 @@ export const translations = {
             links: {
                 github: "GitHub",
                 npm: "npm",
-                docs: "Documentation"
+                docs: "Documentation",
+                front: "Front-end"
             },
             cards: [
                 {
@@ -752,6 +756,7 @@ export const translations = {
                     desc: "TypeScript backend API for multi-tenant SaaS: Clean Architecture, ~170 use cases with stable contracts, RBAC, Stripe billing and signed webhooks — documented end to end.",
                     longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — is a TypeScript backend API template built on Clean Architecture, designed as the foundation for production multi-tenant SaaS applications. Each domain is a module with its own manifest, use cases with stable contracts and repositories with explicit per-provider bindings — wiring is validated at boot and fails fast on ambiguous configuration.\n\nThe system implements structural multi-tenant isolation (organizationId + assertTenantScope), scope-based RBAC with a delegation ceiling, JWT sessions with Redis-cached context, Stripe billing (idempotent webhook, local read models and session resync without re-login) and outbound webhooks via a durable outbox with HMAC-SHA256 signatures and an exportable-event catalog.\n\nQuality is verifiable: ~330 test files and ~2,900 cases at 100% coverage running against the real wiring with no external services, OpenAPI generated from the same validation rules the API enforces, a Bruno collection and a VitePress documentation site served at /docs.",
                     docsUrl: "https://api--ts-template.ezga.dev/docs/",
+                    frontUrl: "https://multitenant-react-template.ezga.dev/",
                     featured: true,
                     snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
                     snippetName: "TaskCreateUseCase.ts",

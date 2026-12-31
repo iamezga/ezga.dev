@@ -58,6 +58,12 @@ function ProjectLinks({ card, p }: { card: ProjectCard; p: Translations['project
           <ArrowIcon />
         </a>
       )}
+      {card.frontUrl && (
+        <a className="project-link" href={card.frontUrl} target="_blank" rel="noopener noreferrer">
+          {p.links.front}
+          <ArrowIcon />
+        </a>
+      )}
     </div>
   );
 }

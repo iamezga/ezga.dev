@@ -16,7 +16,7 @@ export default defineConfig({
 	plugins: [
 		react(),
 		vitePrerenderPlugin({
-			staticDir: resolve(__dirname, 'dist'),
+			staticDir: resolve(import.meta.dirname, 'dist'),
 			server: { host: 'localhost' },
 			renderer: new Renderer({
 				headless: true,

@@ -16,31 +16,6 @@ function ArrowIcon() {
   );
 }
 
-function ProjectLinks({ card, p }: { card: ProjectCard; p: ProjectsT }) {
-  return (
-    <div className="project-links">
-      {card.url && (
-        <a className="project-link" href={card.url} target="_blank" rel="noopener noreferrer">
-          {p.links.github}
-          <ArrowIcon />
-        </a>
-      )}
-      {card.npmUrl && (
-        <a className="project-link" href={card.npmUrl} target="_blank" rel="noopener noreferrer">
-          {p.links.npm}
-          <ArrowIcon />
-        </a>
-      )}
-      {card.docsUrl && (
-        <a className="project-link" href={card.docsUrl} target="_blank" rel="noopener noreferrer">
-          {p.links.docs}
-          <ArrowIcon />
-        </a>
-      )}
-    </div>
-  );
-}
-
 function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; index: number }) {
   const detailHash = `#project/${projectSlug(card.title)}`;
 
@@ -65,8 +40,6 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
             {String(index + 1).padStart(2, '0')} — {card.title}
           </h3>
           <p>{card.desc}</p>
-
-          <ProjectLinks card={card} p={p} />
 
           <a className="project-cta" href={detailHash}>
             {p.view}
