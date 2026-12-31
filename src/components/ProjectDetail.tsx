@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
+import { MermaidDiagram } from './MermaidDiagram';
 import type { ProjectCard, Translations } from '../i18n';
 
 function useHash() {
@@ -228,6 +229,37 @@ export function ProjectDetail() {
                 </section>
               )}
 
+              {card.blocks?.map((block) => (
+                <section className="pd-block section--project" key={block.title}>
+                  <h2 className="pd-label">{block.title}</h2>
+                  {block.body &&
+                    block.body.split('\n\n').map((para, i) => (
+                      <p className="pd-desc" key={i}>
+                        <HighlightText text={para} />
+                      </p>
+                    ))}
+                  {block.diagram?.type === 'mermaid' && (
+                    <MermaidDiagram code={block.diagram.code} foot={block.diagram.foot} />
+                  )}
+                  {block.items && block.items.length > 0 && (
+                    <ul className="exp-detail-hits">
+                      {block.items.map((item) => (
+                        <li key={item}>
+                          <HighlightText text={item} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {block.code && block.code.length > 0 && (
+                    <div className={block.code.length > 1 ? 'pd-examples' : 'pd-code-single'}>
+                      {block.code.map((c) => (
+                        <CodeWindow key={c.name} snippet={c.code} name={c.name} />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              ))}
+
               {card.highlights && card.highlights.length > 0 && (
                 <section className="pd-block section--project">
                   <h2 className="pd-label">{p.highlights}</h2>
@@ -243,7 +275,7 @@ export function ProjectDetail() {
 
               {card.facts && card.facts.length > 0 && (
                 <section className="pd-block section--project">
-                  <h2 className="pd-label">{p.conventions}</h2>
+                  <h2 className="pd-label">{card.factsTitle ?? p.conventions}</h2>
                   <div className="pd-facts">
                     {card.facts.map((f) => (
                       <div className="fact" key={f.k}>

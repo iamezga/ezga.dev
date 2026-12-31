@@ -15,6 +15,27 @@ export interface ProjectCompatRow {
     behavior: string;
 }
 
+export interface ProjectDiagram {
+    type: "mermaid";
+    code: string;
+    foot?: string;
+}
+
+export interface ProjectBlock {
+    title: string;
+    body?: string;
+    items?: string[];
+    code?: { name: string; code: string }[];
+    diagram?: ProjectDiagram;
+}
+
+export interface ProjectRadialDiagram {
+    center: string;
+    centerSub?: string;
+    rotation?: number;
+    nodes: { label: string; sub?: string }[];
+}
+
 export interface ProjectCard {
     title: string;
     desc: string;
@@ -25,10 +46,14 @@ export interface ProjectCard {
     docsUrl?: string;
     featured?: boolean;
     snippet?: string;
+    snippetName?: string;
+    cardDiagram?: string | ProjectRadialDiagram;
     installCmd?: string;
     api?: ProjectApiArea[];
     compat?: ProjectCompatRow[];
     examples?: { name: string; code: string }[];
+    blocks?: ProjectBlock[];
+    factsTitle?: string;
     highlights?: ProjectHighlight[];
     facts?: { k: string; v: string }[];
     roadmap?: string[];
@@ -254,6 +279,157 @@ export const translations = {
             },
             cards: [
                 {
+                    title: "Multi-tenant SaaS (API)",
+                    kind: "Plantilla backend multi-tenant",
+                    desc: "API backend en TypeScript para SaaS multi-tenant: Clean Architecture, ~170 use cases con contratos estables, RBAC, billing con Stripe y webhooks firmados — documentada end-to-end.",
+                    longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — es una plantilla de API backend para TypeScript construida sobre Clean Architecture, diseñada como base de aplicaciones SaaS multi-tenant en producción. Cada dominio es un módulo con manifiesto propio, casos de uso con contratos estables y repositorios con bindings explícitos por proveedor — el wiring se valida al arrancar y falla rápido ante configuraciones ambiguas.\n\nEl sistema implementa aislamiento multi-tenant estructural (organizationId + assertTenantScope), RBAC con permisos por scope y techo de delegación, sesiones JWT con contexto cacheado en Redis, billing con Stripe (webhook idempotente, read models y resync de sesiones sin re-login) y webhooks salientes vía outbox durable con firma HMAC-SHA256 y catálogo de eventos exportables.\n\nLa calidad es verificable: ~330 archivos de test y ~2.900 casos al 100% de cobertura ejecutándose contra el wiring real sin servicios externos, OpenAPI generado desde las mismas reglas de validación que enforce la API, una colección Bruno y un sitio de documentación VitePress servido en /docs.",
+                    docsUrl: "https://api--ts-template.ezga.dev/docs/",
+                    featured: true,
+                    snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
+                    snippetName: "TaskCreateUseCase.ts",
+                    cardDiagram: {
+                        center: "Multi-tenant SaaS",
+                        centerSub: "one codebase · shared schema",
+                        rotation: -45,
+                        nodes: [
+                            { label: "Organization A", sub: "isolated tenant data" },
+                            { label: "Organization B", sub: "isolated tenant data" },
+                            { label: "Organization C", sub: "isolated tenant data" },
+                            { label: "Organization D", sub: "isolated tenant data" }
+                        ]
+                    },
+                    blocks: [
+                        {
+                            title: "Ciclo de vida de una request",
+                            body: "Cada request HTTP atraviesa una cadena fija de middlewares que construye un objeto `Job`: el contexto central por request con el payload saneado, meta (IP, URL, method, request ID), el usuario autenticado y un logger hijo de Pino. Los casos de uso reciben ese `Job` — nunca `req`/`res` de Express.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n  A[helmet] --> B[cors] --> C[\"express.json<br/>(rawBody)\"] --> D[requestData] --> E[job]\n  E --> F[auth] --> G[authLogger] --> H[rateLimiter] --> I[requestPayload]\n  I --> J[moduleGuard] --> K[planEnforcement] --> L[permission] --> M[validation]\n  M --> N[useCase] --> O[\"end\"] --> P[sendJson]\n  N -.->|on error| Q[errorMiddleware]",
+                                foot: "las rutas públicas omiten auth, permission y los gates de plan/módulo"
+                            }
+                        },
+                        {
+                            title: "Arquitectura en capas",
+                            body: "Clean Architecture estricta: `modules/` (dominios) depende de `lib/` y `core`, nunca de `http/`. Cada dominio es un módulo con manifiesto propio que declara `kind`, `audience` (tenant | platform | internal) y `consumes` — las dependencias cross-módulo están declaradas y validadas en arranque. Los ~170 use cases se registran por ID estable en `applicationManifest`, así que HTTP, OpenAPI, workers y frontend resuelven por ID: renombrar una clase nunca rompe el contrato.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n    subgraph tenant[\"Tenant domain modules\"]\n        auth[auth] --> user[user]\n        auth --> organization\n        auth --> membership\n        auth --> billing\n        auth --> module\n        membership[membership] --> role[role]\n        membership --> organization\n        membership --> billing\n        membership --> permission[permission]\n        membership --> user\n        membership --> module\n        organization[organization] --> membership\n        organization --> billing\n        organization --> module\n        role --> permission\n        role --> organization\n        role --> module\n        billing[billing] --> membership\n        billing --> organization\n        team[team] --> membership\n        workspace[workspace] --> module\n        access[access] --> membership\n        access --> team\n        access --> workspace\n        access --> notes[notes]\n        notes --> workspace\n        connections[connections] --> organization\n        connections --> workspace\n    end\n    subgraph platform[\"Platform modules (system.*)\"]\n        sysaccess[system.access] --> membership\n        sysaccess --> organization\n        sysaccess --> role\n        sysaccess --> permission\n        sysaccess --> module\n        systenants[system.tenants] --> organization\n        syscatalog[system.catalog] --> permission\n        syscatalog --> organization\n        sysaudit[system.audit] -.-> audit[audit]\n        sysbilling[system.billing] -.-> billing\n    end\n    infra[saga · session] -.-> tenant",
+                                foot: "los módulos tenant solo consumen repositorios declarados en `consumes`"
+                            },
+                            items: [
+                                "Los repositorios se registran con bindings explícitos por proveedor (`{ key, provider, create }`); `repositoryManager` instancia exactamente uno — cero o ambiguos fallan en startup.",
+                                "El acceso cross-módulo fuera de `consumes` lanza error en runtime: un use case recibe un repository manager con scope limitado a sus propias claves.",
+                                "El spec OpenAPI se genera desde las mismas reglas fastest-validator que enforce la API — la documentación no puede divergir de la validación real."
+                            ]
+                        },
+                        {
+                            title: "Modelo de acceso: RBAC + ACL",
+                            body: "El sistema combina tres mecanismos de autorización que se evalúan en capas, cada uno documentado como ADR.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart TD\n    P[\"Permission<br/>scope: GLOBAL | OWNER | TENANT | SYSTEM | USER\"]\n    RP[\"RolePermission<br/>(role baseline)\"]\n    MP[\"MembershipPermission<br/>(per-membership override)\"]\n    R[\"Role<br/>type: custom | template | system<br/>organizationId NULL = catalog\"]\n    M[\"Membership\"]\n\n    P --> RP --> R --> M\n    P --> MP --> M\n\n    M -.->|\"+ all active GLOBAL perms<br/>(implicit, never stored)\"| P\n    M -.->|\"owner-ness derived:<br/>role.key='owner' + type template/system\"| R",
+                                foot: "los permisos GLOBAL son implícitos; la ownership se deriva del rol"
+                            },
+                            items: [
+                                "**RBAC por scopes** — `Permission.scope` es `GLOBAL | OWNER | TENANT | SYSTEM | USER`: GLOBAL es implícito para toda membership (nunca almacenado), OWNER nunca es delegable, y la ownership se deriva del rol (`key='owner'`), no de un flag en Membership.",
+                                "**Techo de delegación** — un actor solo puede otorgar permisos dentro de su propio set resuelto; `delegationCeiling` bloquea OWNER/USER en baselines y overrides.",
+                                "**ACLs jerárquicos** — `ResourceAccess` con modos `allow` (allow-list cerrada) y `restrict` (techo que solo estrecha), evaluados sobre la cadena de ancestros del recurso: el acceso efectivo solo puede reducirse hacia abajo. Postura default-open, owners bypasean, y las denegaciones devuelven 404 para no filtrar existencia.",
+                                "**Gating por plan y módulo** — `moduleKeys`/`moduleDenials` se snapshotan en la sesión Redis al login; `moduleGuard` responde 403 con `denialReason` (`plan | permission | module_inactive`)."
+                            ]
+                        },
+                        {
+                            title: "Identidad y tenants",
+                            body: "El núcleo identitario modela la tenancy como agregados: un `User` tiene `Membership`s dentro de `Organization`s; cada membership se clasifica con `MembershipType`, recibe un `Role` del catálogo de plataforma y puede llevar `MembershipPermission` overrides. Las `Session` ligan user+membership y cachean el contexto en Redis; las `Invitation` se crean por email y solo activan la cuenta al aceptar.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
+                                foot: "esquema de identidad y tenancy"
+                            }
+                        },
+                        {
+                            title: "Conexiones B2B",
+                            body: "La colaboración cross-tenant funciona como módulo satélite `connections` sin debilitar el aislamiento: `OrganizationConnection` direccional (requester→provider, encontrada por `slug` de la org) con ciclo `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, y `SharedContainer` como grant read-only de un `Container` más todo su subárbol — el share ES el grant, las ACLs del provider no aplican a los consumidores.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n    subgraph OrgA[\"Requester org (consumer)\"]\n        UA[\"member with<br/>connections.* permission\"]\n    end\n    subgraph OrgB[\"Provider org (owner of the data)\"]\n        UB[\"member with<br/>connections.* permission\"]\n        C[\"Container + subtree<br/>(containers, items)\"]\n    end\n    CONN[\"OrganizationConnection<br/>PENDING → ACTIVE\"]\n    SHARE[\"SharedContainer<br/>(the grant)\"]\n\n    UA -->|\"request by org slug\"| CONN\n    UB -->|\"accept / decline\"| CONN\n    UB -->|\"share container\"| SHARE\n    SHARE -.->|\"read-only\"| UA\n    SHARE --- C",
+                                foot: "autorización por request, sin caché — revocar corta el acceso en la siguiente llamada"
+                            },
+                            items: [
+                                "Los eventos de ciclo de vida emiten una vez por parte con `audienceOrganizationId`, así que ambas organizaciones los reciben en su propio stream de webhooks.",
+                                "`SHARED_B2B` queda como valor reservado no escribible del enum de visibilidad — `SharedContainer` es el único mecanismo B2B."
+                            ]
+                        },
+                        {
+                            title: "Modelo de datos",
+                            body: "Postgres vía Prisma como fuente de verdad transaccional, Redis para sesiones y caché de grants, MongoDB como provider opcional de auditoría (elegido por `AUDIT_PROVIDER`). El workspace es un motor polimórfico `ItemType → Container → Item`: `ItemType` define `fieldSchema` JSON-Schema, `Container` anida jerárquicamente con `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) e `Item` valida `customFields` contra el schema de su tipo. `Team`/`TeamMember` agrupan memberships para grants de ACL; `Note` se ancla a recursos por soft-ref.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "erDiagram\n    Organization ||--o{ ItemType : \"owns (NULL = global catalog)\"\n    Organization ||--o{ Container : \"owns\"\n    Container ||--o{ Container : \"nests via parentId\"\n    Container ||--o{ Item : \"holds\"\n    ItemType ||--o{ Item : \"types\"\n    Item ||--o{ ItemInteraction : \"receives\"\n    User ||--o{ ItemInteraction : \"creates\"",
+                                foot: "las entidades del workspace engine"
+                            },
+                            items: [
+                                "Webhooks salientes: `OutboxEvent` durable drenado por `WebhookDrainJob` (HMAC-SHA256, backoff exponencial); `WebhookEventDefinition` es un catálogo plataforma — eventos nuevos son no-exportables por defecto.",
+                                "Billing: Stripe es la fuente de verdad; el webhook idempotente (`BillingEvent.stripeEventId` dedup) alimenta read models (`Subscription`, `BillingTransaction`) y resincroniza sesiones sin re-login.",
+                                "Sesiones: `Session` en Redis guarda permisos resueltos + snapshot de módulos de la membership activa; todo cambio de permisos llama a `refreshMembershipSessionContexts`."
+                            ]
+                        },
+                        {
+                            title: "Webhooks salientes",
+                            body: "Cada evento de dominio exportable se refleja en `OutboxEvent` vía un publisher `subscribeAll` (dual-write) y lo drena `WebhookDrainJob` desde la queue `webhooks`: POSTs firmados con HMAC-SHA256, al menos una vez y backoff exponencial. `WebhookEndpoint` exige una lista no vacía de eventos del catálogo `WebhookEventDefinition` — los eventos nuevos son no exportables por defecto y el publisher los descarta antes de persistir.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
+                                foot: "el catálogo decide qué eventos pueden salir de la plataforma"
+                            }
+                        },
+                        {
+                            title: "Jobs, eventos e integraciones",
+                            items: [
+                                "BullMQ con 3 queues (`emails`, `maintenance`, `webhooks`) derivadas de los manifiestos; los workers resuelven use-case IDs estables por la misma factory que HTTP — validación y permisos idénticos.",
+                                "`SagaReconcileJob` en `maintenance` recupera sagas stale: forward recovery, compensación y dead-lettering sobre `SagaInstance`/`SagaStep`.",
+                                "`domainEvents` es un bus tipado in-process; los eventos exportables se duplican a `OutboxEvent` vía `subscribeAll` (dual-write) y se entregan firmados con HMAC-SHA256.",
+                                "`transactionRunner` expone transacciones interactivas de Prisma; `errorMiddleware` traduce todo a un envelope uniforme `{status, code, jobId}` con field errors para el frontend."
+                            ]
+                        }
+                    ],
+                    factsTitle: "Stack y decisiones",
+                    highlights: [
+                        {
+                            lead: "Aislamiento multi-tenant estructural:",
+                            text: "Cada entidad de tenant lleva `organizationId` y los repositorios filtran por él; `assertTenantScope` protege cada recurso. El acceso cross-módulo está declarado por manifiesto — un caso de uso no puede alcanzar datos de otro tenant por una vía no declarada."
+                        },
+                        {
+                            lead: "Contratos estables desacoplados del código:",
+                            text: "~170 use cases registrados por ID estable en manifiestos; HTTP, OpenAPI, workers y frontend resuelven por ID, así que renombrar una clase nunca rompe el contrato externo. El spec OpenAPI se genera desde las mismas reglas de validación que enforce la API — no puede divergir."
+                        },
+                        {
+                            lead: "Billing y webhooks production-grade:",
+                            text: "Stripe como fuente de verdad con webhook idempotente (dedup por `stripeEventId`), read models locales y sesiones resincronizadas sin re-login. Webhooks salientes vía outbox durable: firma HMAC-SHA256, catálogo de eventos exportables y backoff exponencial."
+                        },
+                        {
+                            lead: "Calidad verificable:",
+                            text: "~330 archivos de test y ~2.900 casos al 100% de cobertura sobre el wiring real (container, repos, middlewares) sin servicios externos; arranque fail-fast con validación convict de config, use cases y bindings en startup."
+                        }
+                    ],
+                    facts: [
+                        { k: "Stack", v: "Node 22 · Express 5 · TS" },
+                        { k: "Arquitectura", v: "Clean · 23 manifiestos" },
+                        { k: "Casos de uso", v: "~170 con IDs estables" },
+                        { k: "Persistencia", v: "Postgres · Redis · Mongo" },
+                        { k: "Colas", v: "BullMQ · 3 queues" },
+                        { k: "Billing", v: "Stripe · idempotente" },
+                        { k: "Tests", v: "~2.900 · 100% cov." },
+                        { k: "API docs", v: "OpenAPI + VitePress" }
+                    ],
+                    roadmap: [
+                        "Escrituras cross-tenant en conexiones B2B",
+                        "Metering de cuotas para shares",
+                        "Interacciones BOOKING en items compartidos",
+                        "Descubrimiento público de conexiones"
+                    ],
+                    tags: ["TypeScript", "Node.js 22", "Express 5", "Clean Architecture", "PostgreSQL", "Prisma", "Redis", "BullMQ", "MongoDB", "Stripe", "Multi-tenant", "OpenAPI"]
+                },
+                {
                     title: "financial-fns",
                     kind: "Paquete npm",
                     desc: "Funciones financieras para TypeScript: aritmética decimal exacta sin dependencias, préstamos, anualidades, flujos de caja, depreciación, calendarios, renta fija y letras del tesoro.",
@@ -263,6 +439,7 @@ export const translations = {
                     docsUrl: "https://iamezga.github.io/financial-fns/",
                     featured: true,
                     snippet: "import { xirr } from 'financial-fns'\n\nconst annualRate = xirr(\n  [-10000, 2750, 4250, 3250, 2750],\n  paymentDates,\n)\n\n// 0.3734… — TIR anualizada",
+                    snippetName: "xirr.ts",
                     installCmd: "npm install financial-fns",
                     api: [
                         { area: "Annualidades y valor temporal", exports: "pv · pmt · ipmt · ppmt · amortizationSchedule · fv · fvSchedule · nper · effect" },
@@ -570,6 +747,157 @@ export const translations = {
             },
             cards: [
                 {
+                    title: "Multi-tenant SaaS (API)",
+                    kind: "Multi-tenant backend template",
+                    desc: "TypeScript backend API for multi-tenant SaaS: Clean Architecture, ~170 use cases with stable contracts, RBAC, Stripe billing and signed webhooks — documented end to end.",
+                    longDesc: "Multi-tenant SaaS (API) — repo api--ts-template — is a TypeScript backend API template built on Clean Architecture, designed as the foundation for production multi-tenant SaaS applications. Each domain is a module with its own manifest, use cases with stable contracts and repositories with explicit per-provider bindings — wiring is validated at boot and fails fast on ambiguous configuration.\n\nThe system implements structural multi-tenant isolation (organizationId + assertTenantScope), scope-based RBAC with a delegation ceiling, JWT sessions with Redis-cached context, Stripe billing (idempotent webhook, local read models and session resync without re-login) and outbound webhooks via a durable outbox with HMAC-SHA256 signatures and an exportable-event catalog.\n\nQuality is verifiable: ~330 test files and ~2,900 cases at 100% coverage running against the real wiring with no external services, OpenAPI generated from the same validation rules the API enforces, a Bruno collection and a VitePress documentation site served at /docs.",
+                    docsUrl: "https://api--ts-template.ezga.dev/docs/",
+                    featured: true,
+                    snippet: "export class TaskCreateUseCase extends UseCase<TaskCreateJobInterface> {\n  static readonly permission = 'task.create'\n\n  public async run(job) {\n    // pure business logic — Job in, result out\n  }\n}",
+                    snippetName: "TaskCreateUseCase.ts",
+                    cardDiagram: {
+                        center: "Multi-tenant SaaS",
+                        centerSub: "one codebase · shared schema",
+                        rotation: -45,
+                        nodes: [
+                            { label: "Organization A", sub: "isolated tenant data" },
+                            { label: "Organization B", sub: "isolated tenant data" },
+                            { label: "Organization C", sub: "isolated tenant data" },
+                            { label: "Organization D", sub: "isolated tenant data" }
+                        ]
+                    },
+                    blocks: [
+                        {
+                            title: "Request lifecycle",
+                            body: "Every HTTP request flows through a fixed middleware chain that builds a `Job` object: the central per-request context carrying the sanitized payload, meta (IP, URL, method, request ID), the authenticated user and a Pino child logger. Use cases receive that `Job` — never Express `req`/`res`.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n  A[helmet] --> B[cors] --> C[\"express.json<br/>(rawBody)\"] --> D[requestData] --> E[job]\n  E --> F[auth] --> G[authLogger] --> H[rateLimiter] --> I[requestPayload]\n  I --> J[moduleGuard] --> K[planEnforcement] --> L[permission] --> M[validation]\n  M --> N[useCase] --> O[\"end\"] --> P[sendJson]\n  N -.->|on error| Q[errorMiddleware]",
+                                foot: "public routes skip auth, permission and the plan/module gates"
+                            }
+                        },
+                        {
+                            title: "Layered architecture",
+                            body: "Strict Clean Architecture: `modules/` (domains) depends on `lib/` and `core`, never on `http/`. Each domain is a module with its own manifest declaring `kind`, `audience` (tenant | platform | internal) and `consumes` — cross-module dependencies are declared and validated at boot. The ~170 use cases register under stable IDs in `applicationManifest`, so HTTP, OpenAPI, workers and the frontend all resolve by ID: renaming a class never breaks the contract.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n    subgraph tenant[\"Tenant domain modules\"]\n        auth[auth] --> user[user]\n        auth --> organization\n        auth --> membership\n        auth --> billing\n        auth --> module\n        membership[membership] --> role[role]\n        membership --> organization\n        membership --> billing\n        membership --> permission[permission]\n        membership --> user\n        membership --> module\n        organization[organization] --> membership\n        organization --> billing\n        organization --> module\n        role --> permission\n        role --> organization\n        role --> module\n        billing[billing] --> membership\n        billing --> organization\n        team[team] --> membership\n        workspace[workspace] --> module\n        access[access] --> membership\n        access --> team\n        access --> workspace\n        access --> notes[notes]\n        notes --> workspace\n        connections[connections] --> organization\n        connections --> workspace\n    end\n    subgraph platform[\"Platform modules (system.*)\"]\n        sysaccess[system.access] --> membership\n        sysaccess --> organization\n        sysaccess --> role\n        sysaccess --> permission\n        sysaccess --> module\n        systenants[system.tenants] --> organization\n        syscatalog[system.catalog] --> permission\n        syscatalog --> organization\n        sysaudit[system.audit] -.-> audit[audit]\n        sysbilling[system.billing] -.-> billing\n    end\n    infra[saga · session] -.-> tenant",
+                                foot: "tenant modules only consume repositories declared in `consumes`"
+                            },
+                            items: [
+                                "Repositories register with explicit per-provider bindings (`{ key, provider, create }`); `repositoryManager` instantiates exactly one — zero or ambiguous bindings fail at startup.",
+                                "Cross-module access outside `consumes` throws at runtime: a use case receives a repository manager scoped to its own keys.",
+                                "The OpenAPI spec is generated from the same fastest-validator rules the API enforces — the docs cannot drift from real validation."
+                            ]
+                        },
+                        {
+                            title: "Access model: RBAC + ACL",
+                            body: "The system combines three authorization mechanisms evaluated in layers, each documented as an ADR.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart TD\n    P[\"Permission<br/>scope: GLOBAL | OWNER | TENANT | SYSTEM | USER\"]\n    RP[\"RolePermission<br/>(role baseline)\"]\n    MP[\"MembershipPermission<br/>(per-membership override)\"]\n    R[\"Role<br/>type: custom | template | system<br/>organizationId NULL = catalog\"]\n    M[\"Membership\"]\n\n    P --> RP --> R --> M\n    P --> MP --> M\n\n    M -.->|\"+ all active GLOBAL perms<br/>(implicit, never stored)\"| P\n    M -.->|\"owner-ness derived:<br/>role.key='owner' + type template/system\"| R",
+                                foot: "GLOBAL permissions are implicit; ownership is derived from the role"
+                            },
+                            items: [
+                                "**Scope-based RBAC** — `Permission.scope` is `GLOBAL | OWNER | TENANT | SYSTEM | USER`: GLOBAL is implicit for every membership (never stored), OWNER is never delegable, and ownership is derived from the role (`key='owner'`), not a Membership flag.",
+                                "**Delegation ceiling** — an actor can only grant permissions within their own resolved set; `delegationCeiling` blocks OWNER/USER in baselines and overrides.",
+                                "**Hierarchical ACLs** — `ResourceAccess` with `allow` (closed allow-list) and `restrict` (narrowing-only ceiling) modes, evaluated over the resource's ancestor chain: effective access can only narrow downward. Default-open posture, owners bypass, and denials return 404 so restricted resources don't leak existence.",
+                                "**Plan & module gating** — `moduleKeys`/`moduleDenials` are snapshotted into the Redis session at login; `moduleGuard` answers 403 with `denialReason` (`plan | permission | module_inactive`)."
+                            ]
+                        },
+                        {
+                            title: "Identity & tenants",
+                            body: "The identity core models tenancy as aggregates: a `User` holds `Membership`s inside `Organization`s; each membership is classified by `MembershipType`, assigned a platform-catalog `Role` and can carry `MembershipPermission` overrides. `Session`s bind user+membership and cache the context in Redis; `Invitation`s are created by email and only activate the account on accept.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
+                                foot: "identity & tenancy schema"
+                            }
+                        },
+                        {
+                            title: "B2B connections",
+                            body: "Cross-tenant collaboration ships as a satellite `connections` module without weakening isolation: directional `OrganizationConnection` (requester→provider, found by org `slug`) with lifecycle `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, and `SharedContainer` as a read-only grant of a `Container` plus its full subtree — the share IS the grant, provider ACLs don't apply to consumers.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "flowchart LR\n    subgraph OrgA[\"Requester org (consumer)\"]\n        UA[\"member with<br/>connections.* permission\"]\n    end\n    subgraph OrgB[\"Provider org (owner of the data)\"]\n        UB[\"member with<br/>connections.* permission\"]\n        C[\"Container + subtree<br/>(containers, items)\"]\n    end\n    CONN[\"OrganizationConnection<br/>PENDING → ACTIVE\"]\n    SHARE[\"SharedContainer<br/>(the grant)\"]\n\n    UA -->|\"request by org slug\"| CONN\n    UB -->|\"accept / decline\"| CONN\n    UB -->|\"share container\"| SHARE\n    SHARE -.->|\"read-only\"| UA\n    SHARE --- C",
+                                foot: "per-request authorization, no cache — revoke cuts access on the next call"
+                            },
+                            items: [
+                                "Lifecycle/share events emit once per party with `audienceOrganizationId`, so both organizations receive them on their own webhook stream.",
+                                "`SHARED_B2B` stays a reserved, unwritable visibility enum value — `SharedContainer` is the single B2B mechanism."
+                            ]
+                        },
+                        {
+                            title: "Data model",
+                            body: "Postgres via Prisma as the transactional source of truth, Redis for sessions and grant caching, MongoDB as an optional audit provider (selected via `AUDIT_PROVIDER`). The workspace is a polymorphic `ItemType → Container → Item` engine: `ItemType` defines a JSON-Schema `fieldSchema`, `Container` nests hierarchically with `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) and `Item` validates `customFields` against its type's schema. `Team`/`TeamMember` group memberships for ACL grants; `Note` anchors to resources via soft-refs.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "erDiagram\n    Organization ||--o{ ItemType : \"owns (NULL = global catalog)\"\n    Organization ||--o{ Container : \"owns\"\n    Container ||--o{ Container : \"nests via parentId\"\n    Container ||--o{ Item : \"holds\"\n    ItemType ||--o{ Item : \"types\"\n    Item ||--o{ ItemInteraction : \"receives\"\n    User ||--o{ ItemInteraction : \"creates\"",
+                                foot: "the workspace engine entities"
+                            },
+                            items: [
+                                "Outbound webhooks: durable `OutboxEvent` drained by `WebhookDrainJob` (HMAC-SHA256, exponential backoff); `WebhookEventDefinition` is a platform catalog — new events are non-exportable by default.",
+                                "Billing: Stripe is the source of truth; the idempotent webhook (`BillingEvent.stripeEventId` dedup) feeds read models (`Subscription`, `BillingTransaction`) and resyncs sessions without re-login.",
+                                "Sessions: Redis `Session` stores resolved permissions + module snapshot for the active membership; every permission change calls `refreshMembershipSessionContexts`."
+                            ]
+                        },
+                        {
+                            title: "Outbound webhooks",
+                            body: "Every exportable domain event is mirrored into `OutboxEvent` via a `subscribeAll` publisher (dual-write) and drained by `WebhookDrainJob` from the `webhooks` queue: HMAC-SHA256 signed POSTs, at-least-once delivery and exponential backoff. `WebhookEndpoint` requires a non-empty list of events from the `WebhookEventDefinition` catalog — new events are non-exportable by default and the publisher skips them before persisting.",
+                            diagram: {
+                                type: "mermaid",
+                                code: "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
+                                foot: "the catalog decides which events may leave the platform"
+                            }
+                        },
+                        {
+                            title: "Jobs, events & integrations",
+                            items: [
+                                "BullMQ with 3 queues (`emails`, `maintenance`, `webhooks`) derived from manifests; workers resolve stable use-case IDs through the same factory as HTTP — identical validation and permissions.",
+                                "`SagaReconcileJob` on `maintenance` recovers stale sagas: forward recovery, compensation and dead-lettering over `SagaInstance`/`SagaStep`.",
+                                "`domainEvents` is a typed in-process bus; exportable events are dual-written to `OutboxEvent` via `subscribeAll` and delivered HMAC-SHA256 signed.",
+                                "`transactionRunner` exposes Prisma interactive transactions; `errorMiddleware` maps everything to a uniform `{status, code, jobId}` envelope with field errors for the frontend."
+                            ]
+                        }
+                    ],
+                    factsTitle: "Stack & decisions",
+                    highlights: [
+                        {
+                            lead: "Structural multi-tenant isolation:",
+                            text: "Every tenant entity carries `organizationId` and repositories filter by it; `assertTenantScope` guards every resource. Cross-module access is declared per manifest — a use case cannot reach another tenant's data through an undeclared path."
+                        },
+                        {
+                            lead: "Stable contracts decoupled from code:",
+                            text: "~170 use cases registered under stable IDs in module manifests; HTTP, OpenAPI, workers and the frontend all resolve by ID, so renaming a class never breaks the external contract. The OpenAPI spec is generated from the same validation rules the API enforces — it cannot drift."
+                        },
+                        {
+                            lead: "Production-grade billing & webhooks:",
+                            text: "Stripe as the source of truth with an idempotent webhook (dedup by `stripeEventId`), local read models and session resync without re-login. Outbound webhooks via a durable outbox: HMAC-SHA256 signatures, exportable-event catalog and exponential backoff."
+                        },
+                        {
+                            lead: "Verifiable quality:",
+                            text: "~330 test files and ~2,900 cases at 100% coverage against the real wiring (container, repos, middlewares) with no external services; fail-fast boot with convict config validation, use-case and binding checks at startup."
+                        }
+                    ],
+                    facts: [
+                        { k: "Stack", v: "Node 22 · Express 5 · TS" },
+                        { k: "Architecture", v: "Clean · 23 manifests" },
+                        { k: "Use cases", v: "~170 stable IDs" },
+                        { k: "Persistence", v: "Postgres · Redis · Mongo" },
+                        { k: "Queues", v: "BullMQ · 3 queues" },
+                        { k: "Billing", v: "Stripe · idempotent" },
+                        { k: "Tests", v: "~2,900 · 100% cov." },
+                        { k: "API docs", v: "OpenAPI + VitePress" }
+                    ],
+                    roadmap: [
+                        "Cross-tenant writes in B2B connections",
+                        "Quota metering for shared containers",
+                        "BOOKING interactions on shared items",
+                        "Public connection discovery"
+                    ],
+                    tags: ["TypeScript", "Node.js 22", "Express 5", "Clean Architecture", "PostgreSQL", "Prisma", "Redis", "BullMQ", "MongoDB", "Stripe", "Multi-tenant", "OpenAPI"]
+                },
+                {
                     title: "financial-fns",
                     kind: "npm package",
                     desc: "Financial functions for TypeScript: exact decimal arithmetic with zero dependencies — loans, annuities, cash flows, depreciation, calendars, fixed income and treasury bills.",
@@ -579,6 +907,7 @@ export const translations = {
                     docsUrl: "https://iamezga.github.io/financial-fns/",
                     featured: true,
                     snippet: "import { xirr } from 'financial-fns'\n\nconst annualRate = xirr(\n  [-10000, 2750, 4250, 3250, 2750],\n  paymentDates,\n)\n\n// 0.3734… — annualized IRR",
+                    snippetName: "xirr.ts",
                     installCmd: "npm install financial-fns",
                     api: [
                         { area: "Annuities & time value", exports: "pv · pmt · ipmt · ppmt · amortizationSchedule · fv · fvSchedule · nper · effect" },

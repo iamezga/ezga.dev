@@ -2,6 +2,8 @@ import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { Section } from './Section';
 import { projectSlug } from '../projectSlug';
+import { MermaidDiagram } from './MermaidDiagram';
+import { RadialDiagram } from './RadialDiagram';
 import type { ProjectCard, Translations } from '../i18n';
 
 type ProjectsT = Translations['projects'];
@@ -72,13 +74,41 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
           </a>
         </div>
 
-        {card.snippet && (
+        {card.cardDiagram && typeof card.cardDiagram === 'object' ? (
+          <div className="project-diagram">
+            <div className="project-code-bar">
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-name">tenancy.svg</span>
+            </div>
+            <div className="project-diagram-body">
+              <RadialDiagram
+                center={card.cardDiagram.center}
+                centerSub={card.cardDiagram.centerSub}
+                nodes={card.cardDiagram.nodes}
+                rotationDeg={card.cardDiagram.rotation ?? 0}
+              />
+            </div>
+          </div>
+        ) : card.cardDiagram ? (
+          <div className="project-diagram">
+            <div className="project-code-bar">
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-dot" />
+              <span className="project-code-name">data-model.mmd</span>
+            </div>
+            <MermaidDiagram code={card.cardDiagram} className="project-diagram-body" />
+          </div>
+        ) : (
+          card.snippet && (
           <div className="project-code">
             <div className="project-code-bar">
               <span className="project-code-dot" />
               <span className="project-code-dot" />
               <span className="project-code-dot" />
-              <span className="project-code-name">xirr.ts</span>
+              <span className="project-code-name">{card.snippetName ?? 'snippet.ts'}</span>
             </div>
             <pre>
               <code>
@@ -98,6 +128,7 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
               </code>
             </pre>
           </div>
+          )
         )}
       </div>
     </motion.article>
@@ -107,16 +138,17 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
 export function Projects() {
   const { t } = useApp();
   const p = t.projects;
-  const featuredIdx = p.cards.findIndex((c) => c.featured);
-  const featured = featuredIdx >= 0 ? p.cards[featuredIdx] : null;
-  const rest = p.cards.filter((_, i) => i !== featuredIdx);
+  const featured = p.cards.filter((c) => c.featured);
+  const rest = p.cards.filter((c) => !c.featured);
 
   return (
     <Section id="projects" index={p.index} title={p.title}>
       <div className="projects-grid">
-        {featured && <FeaturedCard card={featured} p={p} index={featuredIdx} />}
+        {featured.map((card) => (
+          <FeaturedCard key={card.title} card={card} p={p} index={p.cards.indexOf(card)} />
+        ))}
         {rest.map((card, i) => {
-          const realIndex = i < featuredIdx ? i : i + 1;
+          const realIndex = p.cards.indexOf(card);
           return (
             <motion.article
               key={card.title}

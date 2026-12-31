@@ -1269,6 +1269,84 @@ section {
     font-style: italic;
 }
 
+.project-diagram {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-raise);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.project-diagram-body {
+    margin-top: 0;
+    padding: 1rem 1.2rem 1.2rem;
+}
+
+.rd-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.project-diagram-body .rd-svg {
+    max-width: 300px;
+    margin-inline: auto;
+}
+
+.rd-spoke {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+}
+
+.rd-ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+    opacity: 0.55;
+}
+
+.rd-node-rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+}
+
+.rd-center-rect {
+    fill: var(--bg-raise);
+    stroke: var(--accent);
+    stroke-opacity: 0.55;
+}
+
+.rd-label {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-anchor: middle;
+}
+
+.rd-label-center {
+    font-weight: 600;
+}
+
+.rd-sub {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-anchor: middle;
+}
+
+.rd-center-label {
+    fill: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+}
+
+.rd-center-sub {
+    fill: var(--muted);
+}
+
 .project-cta {
     display: inline-flex;
     align-items: center;
@@ -1385,6 +1463,51 @@ section {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.2rem;
+}
+
+.pd-code-single {
+    margin-top: 1.2rem;
+    max-width: 640px;
+}
+
+.pd-diagram {
+    margin-top: 1.4rem;
+}
+
+.pd-mermaid {
+    overflow-x: auto;
+}
+
+.pd-mermaid-svg {
+    padding: 0.5rem 0;
+}
+
+.pd-mermaid-svg svg {
+    display: block;
+    margin: 0 auto;
+    max-width: none;
+    height: auto;
+}
+
+.pd-mermaid-foot {
+    margin-top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+}
+
+.pd-mermaid-fallback {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    white-space: pre;
 }
 
 .pd-table {
