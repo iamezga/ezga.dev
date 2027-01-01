@@ -17,11 +17,6 @@ export interface ProjectCompatRow {
 
 export type ProjectDiagram =
     | {
-          type: "mermaid";
-          code: string;
-          foot?: string;
-      }
-    | {
           type: "xirr-solver";
           foot?: string;
       }
@@ -125,7 +120,7 @@ export interface ProjectCard {
     featured?: boolean;
     snippet?: string;
     snippetName?: string;
-    cardDiagram?: string | ProjectRadialDiagram | { flow: ProjectFlowDiagram };
+    cardDiagram?: ProjectRadialDiagram | { flow: ProjectFlowDiagram };
     metrics?: ProjectMetric[];
     lifecycleDiagram?: boolean;
     adrs?: ProjectAdr[];

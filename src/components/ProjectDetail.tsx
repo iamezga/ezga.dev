@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
-import { MermaidDiagram } from './MermaidDiagram';
 import {
     B2BConnectionsDiagram,
     DataModelDiagram,
@@ -133,16 +132,6 @@ function renderBlockContent(block: ProjectBlock, zoom: ZoomDiagramLabels) {
             <HighlightText text={para} />
           </p>
         ))}
-      {block.diagram?.type === 'mermaid' && (
-        <ZoomableDiagram title={block.title} labels={zoom}>
-          <MermaidDiagram code={block.diagram.code} />
-        </ZoomableDiagram>
-      )}
-      {block.diagram?.foot && block.diagram.type === 'mermaid' && (
-        <p className="pd-mermaid-foot">
-          <HighlightText text={block.diagram.foot} />
-        </p>
-      )}
       {block.diagram?.type === 'xirr-solver' && (
         <div className="pd-diagram pd-mermaid">
           <ZoomableDiagram title={block.title} labels={zoom}>

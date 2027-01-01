@@ -2,7 +2,6 @@ import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { Section } from './Section';
 import { projectSlug } from '../projectSlug';
-import { MermaidDiagram } from './MermaidDiagram';
 import { RadialDiagram } from './RadialDiagram';
 import { FlowDiagram } from './FlowDiagram';
 import type { ProjectCard, Translations } from '../i18n';
@@ -76,16 +75,6 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
                 rotationDeg={card.cardDiagram.rotation ?? 0}
               />
             </div>
-          </div>
-        ) : card.cardDiagram ? (
-          <div className="project-diagram">
-            <div className="project-code-bar">
-              <span className="project-code-dot" />
-              <span className="project-code-dot" />
-              <span className="project-code-dot" />
-              <span className="project-code-name">data-model.mmd</span>
-            </div>
-            <MermaidDiagram code={card.cardDiagram} className="project-diagram-body" />
           </div>
         ) : (
           card.snippet && (
