@@ -12,6 +12,11 @@ Built with React + TypeScript + Vite. Bilingual (ES/EN), dark/light themes, Thre
 - motion (animations)
 - Three.js + @react-three/fiber + @react-three/drei
 
+## Featured Case Studies
+
+- **01 — Multi-tenant SaaS (API):** Clean Architecture, tenant isolation (`organizationId`), RBAC + ACL, Stripe idempotency & Transactional Outbox — [docs](https://api--ts-template.ezga.dev/docs)
+- **02 — financial-fns:** Zero-dependency TypeScript financial library with exact decimal arithmetic — [GitHub](https://github.com/iamezga/financial-fns) · `npm i financial-fns`
+
 ## Commands
 
 ```bash

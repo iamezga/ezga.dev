@@ -1,4 +1,5 @@
 import { AppProvider, useApp } from './context/AppContext';
+import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { Backdrop } from './components/Backdrop';
 import { Cursor } from './components/Cursor';
 import { Navbar } from './components/Navbar';
@@ -19,9 +20,15 @@ function SkipLink() {
   );
 }
 
+function SeoManager() {
+  useDocumentMeta();
+  return null;
+}
+
 export default function App() {
   return (
     <AppProvider>
+      <SeoManager />
       <SkipLink />
       <Backdrop />
       <Cursor />
