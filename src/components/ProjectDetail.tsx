@@ -6,6 +6,8 @@ import { MermaidDiagram } from './MermaidDiagram';
 import { RequestLifecycleDiagram } from './RequestLifecycleDiagram';
 import { DomainMapDiagram } from './DomainMapDiagram';
 import { ApiContractInspector } from './ApiContractInspector';
+import { DecimalPipelineDiagram } from './DecimalPipelineDiagram';
+import { FinancialPlayground } from './FinancialPlayground';
 import { ProjectBlocks } from './ProjectBlocks';
 import { HighlightText } from './HighlightText';
 import type { ProjectBlock, ProjectCard, Translations } from '../i18n';
@@ -133,6 +135,39 @@ function renderBlockContent(block: ProjectBlock) {
           ))}
         </ul>
       )}
+      {block.table && (
+        <div className="pd-table pd-block-table">
+          <div
+            className="pd-table-row"
+            style={{ gridTemplateColumns: `minmax(140px, 220px) repeat(${block.table.columns.length - 1}, 1fr)` }}
+          >
+            {block.table.columns.map((c) => (
+              <span className="pd-table-key" key={c}>
+                {c}
+              </span>
+            ))}
+          </div>
+          {block.table.rows.map((row, i) => (
+            <div
+              className="pd-table-row"
+              style={{ gridTemplateColumns: `minmax(140px, 220px) repeat(${block.table!.columns.length - 1}, 1fr)` }}
+              key={i}
+            >
+              {row.map((cell, j) =>
+                j === 0 ? (
+                  <span className="pd-table-key" key={j}>
+                    {cell}
+                  </span>
+                ) : (
+                  <span className="pd-table-val" key={j}>
+                    <HighlightText text={cell} />
+                  </span>
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      )}
       {block.code && block.code.length > 0 && (
         <div className={block.code.length > 1 ? 'pd-examples' : 'pd-code-single'}>
           {block.code.map((c) => (
@@ -145,13 +180,16 @@ function renderBlockContent(block: ProjectBlock) {
 }
 
 export function ProjectDetail() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const p = t.projects;
   const hash = useHash();
   const slug = hash.startsWith('#project/') ? hash.slice('#project/'.length) : null;
   const card = slug ? p.cards.find((c) => projectSlug(c.title) === slug) : undefined;
   const cardIndex = card ? p.cards.indexOf(card) : -1;
+  const prevCard = cardIndex > 0 ? p.cards[cardIndex - 1] : undefined;
   const nextCard = cardIndex >= 0 ? p.cards[cardIndex + 1] : undefined;
+  const jumps = card?.jumps ?? (card?.simulator ? p.caseStudy.jumps : undefined);
+  const tabs = card?.tabs ?? p.caseStudy.tabs;
 
   useEffect(() => {
     if (!card) return;
@@ -205,9 +243,9 @@ export function ProjectDetail() {
                       </div>
                     ))}
                   </div>
-                  {card.simulator && (
+                  {jumps && jumps.length > 0 && (
                     <nav className="pd-jumps">
-                      {p.caseStudy.jumps.map((j) => (
+                      {jumps.map((j) => (
                         <a
                           key={j.id}
                           className="pd-jump"
@@ -262,6 +300,23 @@ export function ProjectDetail() {
                 </section>
               )}
 
+              {card.decimalDiagram && (
+                <section className="pd-block section--project" id="decimal-engine">
+                  <h2 className="pd-label">{p.caseStudy.decimalEngine}</h2>
+                  <div className="project-diagram">
+                    <div className="project-code-bar">
+                      <span className="project-code-dot" />
+                      <span className="project-code-dot" />
+                      <span className="project-code-dot" />
+                      <span className="project-code-name">decimal-pipeline.svg</span>
+                    </div>
+                    <div className="project-diagram-body pd-diagram-body-wide">
+                      <DecimalPipelineDiagram />
+                    </div>
+                  </div>
+                </section>
+              )}
+
               {card.adrs && card.adrs.length > 0 && (
                 <section className="pd-block section--project" id="adrs">
                   <h2 className="pd-label">{p.caseStudy.adrs}</h2>
@@ -294,6 +349,17 @@ export function ProjectDetail() {
                 </section>
               )}
 
+              {card.playground && (
+                <section className="pd-block section--project" id="playground">
+                  <h2 className="pd-label">{p.caseStudy.liveCalculator}</h2>
+                  <FinancialPlayground
+                    labels={p.caseStudy.playground}
+                    lang={lang}
+                    copiedLabel={p.copied}
+                  />
+                </section>
+              )}
+
               {card.domains && card.domains.length > 0 && (
                 <section className="pd-block section--project" id="domains">
                   <h2 className="pd-label">{p.caseStudy.domains}</h2>
@@ -315,6 +381,27 @@ export function ProjectDetail() {
                         <p><HighlightText text={d.desc} /></p>
                       </a>
                     ))}
+                  </div>
+                </section>
+              )}
+
+              {card.modules && card.modules.length > 0 && (
+                <section className="pd-block section--project" id="modules">
+                  <h2 className="pd-label">{p.caseStudy.modules}</h2>
+                  <div className="pd-domains">
+                    {card.modules.map((d) =>
+                      d.href ? (
+                        <a className="pd-domain" href={d.href} target="_blank" rel="noopener noreferrer" key={d.name}>
+                          <h3>{d.name}</h3>
+                          <p><HighlightText text={d.desc} /></p>
+                        </a>
+                      ) : (
+                        <div className="pd-domain" key={d.name}>
+                          <h3>{d.name}</h3>
+                          <p><HighlightText text={d.desc} /></p>
+                        </div>
+                      ),
+                    )}
                   </div>
                 </section>
               )}
@@ -378,12 +465,12 @@ export function ProjectDetail() {
               )}
 
               {card.blocks && card.blocks.length > 0 && (
-                card.blocks.every((b) => !!b.tab && b.tab in p.caseStudy.tabs) ? (
+                card.blocks.every((b) => !!b.tab && b.tab in tabs) ? (
                   <section className="pd-block section--project" id="deep-dive">
                     <h2 className="pd-label">{p.caseStudy.deepDive}</h2>
                     <ProjectBlocks
                       blocks={card.blocks}
-                      tabs={p.caseStudy.tabs}
+                      tabs={tabs}
                       renderBlock={(block) => renderBlockContent(block)}
                     />
                   </section>
@@ -440,23 +527,43 @@ export function ProjectDetail() {
               {card.docsUrl && (
                 <section className="pd-block section--project pd-closing">
                   <div className="project-links">
-                    <a
-                      className="project-link pd-closing-docs"
-                      href={card.docsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {p.docsCta}
-                      <ArrowIcon />
-                    </a>
-                    {nextCard && (
+                    {card.url ? (
+                      <a
+                        className="project-link"
+                        href={card.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {p.githubCta}
+                        <ArrowIcon />
+                      </a>
+                    ) : (
+                      card.docsUrl && (
+                        <a
+                          className="project-link pd-closing-docs"
+                          href={card.docsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {p.docsCta}
+                          <ArrowIcon />
+                        </a>
+                      )
+                    )}
+                    {prevCard?.docsUrl && (
+                      <a className="project-link" href={`#project/${projectSlug(prevCard.title)}`}>
+                        <ArrowIcon />
+                        {p.prevProject} — {prevCard.title}
+                      </a>
+                    )}
+                    {nextCard?.docsUrl && (
                       <a className="project-link" href={`#project/${projectSlug(nextCard.title)}`}>
                         {p.nextProject} — {nextCard.title}
                         <ArrowIcon />
                       </a>
                     )}
                   </div>
-                  <p className="pd-closing-note">{p.privateRepoNote}</p>
+                  <p className="pd-closing-note">{card.closingNote ?? p.privateRepoNote}</p>
                 </section>
               )}
             </div>
