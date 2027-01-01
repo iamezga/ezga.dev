@@ -64,7 +64,10 @@
             (function () {
                 try {
                     var theme = localStorage.getItem("ezga-theme") || "dark";
-                    var lang = localStorage.getItem("ezga-lang") || "es";
+                    var lang =
+                        location.pathname === "/es" || location.pathname.indexOf("/es/") === 0
+                            ? "es"
+                            : "en";
                     document.documentElement.classList.remove("dark", "light");
                     document.documentElement.classList.add(theme);
                     document.documentElement.lang = lang;

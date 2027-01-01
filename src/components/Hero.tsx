@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { useApp } from '../context/AppContext';
+import { homePath } from '../routing';
 import { HeroVisual } from './HeroVisual';
 
 const container = {
@@ -28,7 +29,8 @@ function RotatingRole({ roles }: { roles: readonly string[] }) {
 }
 
 export function Hero() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const home = homePath(lang);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -64,13 +66,13 @@ export function Hero() {
             {t.hero.desc}
           </motion.p>
           <motion.div variants={item} className="hero-ctas">
-            <a href="#projects" className="btn btn-primary">
+            <a href={`${home}#projects`} className="btn btn-primary">
               {t.hero.ctaProjects}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M12 5v14m0 0 6-6m-6 6-6-6" />
               </svg>
             </a>
-            <a href="#contact" className="btn btn-ghost">
+            <a href={`${home}#contact`} className="btn btn-ghost">
               {t.hero.ctaContact}
             </a>
           </motion.div>

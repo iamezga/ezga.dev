@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { Section } from './Section';
 import { projectSlug } from '../projectSlug';
+import { projectPath } from '../routing';
 import { RadialDiagram } from './RadialDiagram';
 import { FlowDiagram } from './FlowDiagram';
 import type { ProjectCard, Translations } from '../i18n';
@@ -17,7 +18,8 @@ function ArrowIcon() {
 }
 
 function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; index: number }) {
-  const detailHash = `#project/${projectSlug(card.title)}`;
+  const { lang, navigate } = useApp();
+  const detailPath = projectPath(projectSlug(card.title), lang);
 
   return (
     <motion.article
@@ -29,7 +31,7 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest('a')) {
-          window.location.hash = detailHash.slice(1);
+          navigate(detailPath);
         }
       }}
     >
@@ -41,7 +43,7 @@ function FeaturedCard({ card, p, index }: { card: ProjectCard; p: ProjectsT; ind
           </h3>
           <p>{card.desc}</p>
 
-          <a className="project-cta" href={detailHash}>
+          <a className="project-cta" href={detailPath}>
             {p.view}
             <ArrowIcon />
           </a>

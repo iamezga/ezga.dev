@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
+import { localizePath, parseRoute, SITE_URL } from '../routing';
 import { translations, type Lang, type ProjectCard } from '../i18n';
 
-const SITE_URL = 'https://ezga.dev';
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const PROJECT_LD_ID = 'seo-project-ld';
+const HREFLANGS = ['es', 'en', 'x-default'] as const;
 
 const HOME_TITLE = 'Ezequiel Garay — Backend-Leaning Fullstack Engineer | ezga.dev';
 const PROJECT_TITLES: Record<string, Record<Lang, string>> = {
@@ -19,16 +20,6 @@ const PROJECT_TITLES: Record<string, Record<Lang, string>> = {
     },
 };
 
-function useHash() {
-    const [hash, setHash] = useState(() => window.location.hash);
-    useEffect(() => {
-        const onChange = () => setHash(window.location.hash);
-        window.addEventListener('hashchange', onChange);
-        return () => window.removeEventListener('hashchange', onChange);
-    }, []);
-    return hash;
-}
-
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
     let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
     if (!el) {
@@ -39,11 +30,15 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
     el.setAttribute('content', content);
 }
 
-function upsertCanonical(href: string) {
-    let el = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+function upsertLink(rel: string, hreflang: string | null, href: string) {
+    const selector = hreflang
+        ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+        : `link[rel="${rel}"]:not([hreflang])`;
+    let el = document.head.querySelector<HTMLLinkElement>(selector);
     if (!el) {
         el = document.createElement('link');
-        el.setAttribute('rel', 'canonical');
+        el.setAttribute('rel', rel);
+        if (hreflang) el.setAttribute('hreflang', hreflang);
         document.head.appendChild(el);
     }
     el.setAttribute('href', href);
@@ -79,36 +74,53 @@ function projectJsonLd(card: ProjectCard, canonical: string) {
 }
 
 export function useDocumentMeta() {
-    const { lang, t } = useApp();
-    const hash = useHash();
-
-    const slug = hash.startsWith('#project/') ? hash.slice('#project/'.length) : null;
+    const { lang, t, pathname } = useApp();
+    const route = parseRoute(pathname);
+    const slug = route.slug;
     const card = slug
         ? translations[lang].projects.cards.find((c) => projectSlug(c.title) === slug)
         : undefined;
+    // Unknown project slugs fall back to home meta/canonical
+    const basePath = card ? route.basePath : '/';
+    const canonicalPath = localizePath(basePath, lang);
+    const canonical = `${SITE_URL}${canonicalPath === '/' ? '/' : canonicalPath}`;
 
     useEffect(() => {
-        const canonical = card ? `${SITE_URL}/#project/${projectSlug(card.title)}` : `${SITE_URL}/`;
         const title = card
             ? (PROJECT_TITLES[projectSlug(card.title)]?.[lang] ?? `${card.title} | ezga.dev`)
             : HOME_TITLE;
         const description = card ? card.desc : t.hero.desc;
         const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
+        const ogLocaleAlt = lang === 'es' ? 'en_US' : 'es_ES';
+        const titleShort = title.replace(/ \| ezga\.dev$/, '');
 
         document.title = title;
         document.documentElement.lang = lang;
 
         upsertMeta('name', 'description', description);
-        upsertCanonical(canonical);
+        upsertLink('canonical', null, canonical);
 
-        upsertMeta('property', 'og:title', title.replace(/ \| ezga\.dev$/, ''));
+        // hreflang cluster: each page points to its es/en/x-default alternates
+        const esUrl = `${SITE_URL}${localizePath(basePath, 'es')}`;
+        const enUrl = `${SITE_URL}${localizePath(basePath, 'en')}`;
+        upsertLink('alternate', 'es', esUrl);
+        upsertLink('alternate', 'en', enUrl);
+        upsertLink('alternate', 'x-default', enUrl);
+        // remove stale hreflang links outside the managed set
+        document.head
+            .querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')
+            .forEach((el) => {
+                if (!HREFLANGS.includes(el.hreflang as (typeof HREFLANGS)[number])) el.remove();
+            });
+
+        upsertMeta('property', 'og:title', titleShort);
         upsertMeta('property', 'og:description', description);
         upsertMeta('property', 'og:url', canonical);
         upsertMeta('property', 'og:image', OG_IMAGE);
         upsertMeta('property', 'og:locale', ogLocale);
-        upsertMeta('property', 'og:locale:alternate', lang === 'es' ? 'en_US' : 'es_ES');
+        upsertMeta('property', 'og:locale:alternate', ogLocaleAlt);
 
-        upsertMeta('name', 'twitter:title', title.replace(/ \| ezga\.dev$/, ''));
+        upsertMeta('name', 'twitter:title', titleShort);
         upsertMeta('name', 'twitter:description', description);
         upsertMeta('name', 'twitter:image', OG_IMAGE);
 
@@ -124,5 +136,5 @@ export function useDocumentMeta() {
         } else if (ld) {
             ld.remove();
         }
-    }, [lang, t, card]);
+    }, [lang, t, card, canonical, basePath]);
 }

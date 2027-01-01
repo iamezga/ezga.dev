@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translations, type Lang, type Translations } from '../i18n';
+import { localizePath, parseRoute } from '../routing';
 
 type Theme = 'dark' | 'light';
 
 interface AppState {
   lang: Lang;
   t: Translations;
+  pathname: string;
+  navigate: (to: string) => void;
   setLang: (l: Lang) => void;
   toggleLang: () => void;
   theme: Theme;
@@ -15,14 +18,20 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem('ezga-lang');
-    return saved === 'en' ? 'en' : 'es';
-  });
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('ezga-theme');
     return saved === 'light' ? 'light' : 'dark';
   });
+
+  useEffect(() => {
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const route = parseRoute(pathname);
+  const lang = route.locale;
 
   useEffect(() => {
     document.documentElement.classList.remove('dark', 'light');
@@ -31,16 +40,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const themeColor = document.querySelector('meta[name="theme-color"]');
     themeColor?.setAttribute('content', theme === 'dark' ? '#0a0a0c' : '#f6f6f3');
     localStorage.setItem('ezga-theme', theme);
-    localStorage.setItem('ezga-lang', lang);
   }, [theme, lang]);
 
-  const setLang = useCallback((l: Lang) => setLangState(l), []);
-  const toggleLang = useCallback(() => setLangState((l) => (l === 'es' ? 'en' : 'es')), []);
+  const navigate = useCallback((to: string) => {
+    history.pushState(null, '', to);
+    setPathname(window.location.pathname);
+  }, []);
+
+  const setLang = useCallback(
+    (l: Lang) => {
+      navigate(localizePath(route.basePath, l) + window.location.hash);
+    },
+    [navigate, route.basePath],
+  );
+  const toggleLang = useCallback(
+    () => setLang(lang === 'es' ? 'en' : 'es'),
+    [setLang, lang],
+  );
   const toggleTheme = useCallback(() => setTheme((th) => (th === 'dark' ? 'light' : 'dark')), []);
 
   return (
     <AppContext.Provider
-      value={{ lang, t: translations[lang], setLang, toggleLang, theme, toggleTheme }}
+      value={{ lang, t: translations[lang], pathname, navigate, setLang, toggleLang, theme, toggleTheme }}
     >
       {children}
     </AppContext.Provider>

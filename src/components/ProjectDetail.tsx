@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
+import { homePath, projectPath, projectSlugFromPath } from '../routing';
 import {
     B2BConnectionsDiagram,
     DataModelDiagram,
@@ -20,16 +21,6 @@ import { ZoomableDiagram, type ZoomDiagramLabels } from './ZoomableDiagram';
 import { ProjectBlocks } from './ProjectBlocks';
 import { HighlightText } from './HighlightText';
 import type { ProjectBlock, ProjectCard, Translations } from '../i18n';
-
-function useHash() {
-  const [hash, setHash] = useState(() => window.location.hash);
-  useEffect(() => {
-    const onChange = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
-  }, []);
-  return hash;
-}
 
 function ArrowIcon() {
   return (
@@ -215,10 +206,9 @@ function renderBlockContent(block: ProjectBlock, zoom: ZoomDiagramLabels) {
 }
 
 export function ProjectDetail() {
-  const { t, lang } = useApp();
+  const { t, lang, pathname, navigate } = useApp();
   const p = t.projects;
-  const hash = useHash();
-  const slug = hash.startsWith('#project/') ? hash.slice('#project/'.length) : null;
+  const slug = projectSlugFromPath(pathname);
   const card = slug ? p.cards.find((c) => projectSlug(c.title) === slug) : undefined;
   const cardIndex = card ? p.cards.indexOf(card) : -1;
   const prevCard = cardIndex > 0 ? p.cards[cardIndex - 1] : undefined;
@@ -231,14 +221,14 @@ export function ProjectDetail() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') window.location.hash = 'projects';
+      if (e.key === 'Escape') navigate(homePath(lang, 'projects'));
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
-  }, [card]);
+  }, [card, lang, navigate]);
 
   return (
     <AnimatePresence>
@@ -254,7 +244,7 @@ export function ProjectDetail() {
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="container project-detail-wrap">
-            <a className="project-back" href="#projects">
+            <a className="project-back" href={homePath(lang, 'projects')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M19 12H5m7-7-7 7 7 7" />
               </svg>
@@ -604,13 +594,13 @@ export function ProjectDetail() {
                       )
                     )}
                     {prevCard?.docsUrl && (
-                      <a className="project-link" href={`#project/${projectSlug(prevCard.title)}`}>
+                      <a className="project-link" href={projectPath(projectSlug(prevCard.title), lang)}>
                         <ArrowIcon />
                         {p.prevProject} — {prevCard.title}
                       </a>
                     )}
                     {nextCard?.docsUrl && (
-                      <a className="project-link" href={`#project/${projectSlug(nextCard.title)}`}>
+                      <a className="project-link" href={projectPath(projectSlug(nextCard.title), lang)}>
                         {p.nextProject} — {nextCard.title}
                         <ArrowIcon />
                       </a>

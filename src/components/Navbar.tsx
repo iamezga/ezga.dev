@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { useApp } from '../context/AppContext';
+import { homePath } from '../routing';
 
 function SunIcon() {
   return (
@@ -41,17 +42,18 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const home = homePath(lang);
   const links = [
-    { href: '#about', label: t.nav.about },
-    { href: '#stack', label: t.nav.stack },
-    { href: '#projects', label: t.nav.projects },
-    { href: '#contact', label: t.nav.contact },
+    { href: `${home}#about`, label: t.nav.about },
+    { href: `${home}#stack`, label: t.nav.stack },
+    { href: `${home}#projects`, label: t.nav.projects },
+    { href: `${home}#contact`, label: t.nav.contact },
   ];
 
   return (
     <header className={`nav${scrolled ? ' scrolled' : ''}`}>
       <div className="nav-inner">
-        <a href="#top" className="nav-logo">
+        <a href={`${home}#top`} className="nav-logo">
           <span className="dot" />
           ez<span style={{ color: 'var(--accent)' }}>.</span>garay
         </a>
