@@ -108,7 +108,7 @@ function SvgShell({
     children: ReactNode;
 }) {
     return (
-        <svg className="rl-svg dd-svg" viewBox={`0 0 ${w} ${h}`} role="img">
+        <svg className="rl-svg dd-svg" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={title}>
             <title>{title}</title>
             <defs>
                 <Marker id={`${id}-arrow`} />

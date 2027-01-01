@@ -2,7 +2,13 @@ import type { ProjectFlowDiagram } from '../i18n';
 
 export function FlowDiagram({ flow }: { flow: ProjectFlowDiagram }) {
     return (
-        <svg className="rd-svg rd-flow-svg" viewBox="0 0 520 252" role="img">
+        <svg
+            className="rd-svg rd-flow-svg"
+            viewBox="0 0 520 252"
+            role="img"
+            aria-label={`Request flow diagram: ${flow.request} → ${flow.auth} → ${flow.guard} → ${flow.useCase}`}
+        >
+            <title>{`Request flow diagram: ${flow.request} → ${flow.auth} → ${flow.guard} → ${flow.useCase}`}</title>
             <defs>
                 <marker
                     id="rd-flow-arrow"

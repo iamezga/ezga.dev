@@ -43,7 +43,12 @@ export function DomainMapDiagram() {
     });
 
     return (
-        <svg className="rl-svg" viewBox="0 0 960 440" role="img">
+        <svg
+            className="rl-svg"
+            viewBox="0 0 960 440"
+            role="img"
+            aria-label="Domain map: workspace tenant core connected to auth, memberships, teams, connections, billing and webhooks"
+        >
             <title>Domain map: workspace tenant core connected to auth, memberships, teams, connections, billing and webhooks</title>
             {links.map((l) => (
                 <path key={`edge-${l.name}`} className="dm-edge" d={l.d} />

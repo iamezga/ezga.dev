@@ -16,7 +16,12 @@ const DEC_BOX = { x: 500, y: 156, w: 400, h: 78 };
 
 export function DecimalPipelineDiagram() {
     return (
-        <svg className="rl-svg dp-svg" viewBox="0 0 960 250" role="img">
+        <svg
+            className="rl-svg dp-svg"
+            viewBox="0 0 960 250"
+            role="img"
+            aria-label="Decimal pipeline: input parsed into exact decimal arithmetic, solved numerically, deterministically rounded and returned as typed results — versus native IEEE 754 float drift"
+        >
             <title>Decimal pipeline: input parsed into exact decimal arithmetic, solved numerically, deterministically rounded and returned as typed results — versus native IEEE 754 float drift</title>
             <defs>
                 <marker

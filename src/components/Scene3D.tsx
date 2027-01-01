@@ -80,10 +80,21 @@ function Particles({ progress }: { progress?: MotionValue<number> }) {
   );
 }
 
-export default function Scene3D({ progress }: { progress?: MotionValue<number> }) {
+export default function Scene3D({
+  progress,
+  frameloop = 'always',
+}: {
+  progress?: MotionValue<number>;
+  frameloop?: 'always' | 'demand' | 'never';
+}) {
   const { theme } = useApp();
   return (
-    <Canvas camera={{ position: [0, 0, 5.4], fov: 45 }} dpr={[1, 1.8]} gl={{ alpha: true, antialias: true }}>
+    <Canvas
+      camera={{ position: [0, 0, 5.4], fov: 45 }}
+      dpr={[1, 1.8]}
+      frameloop={frameloop}
+      gl={{ alpha: true, antialias: true }}
+    >
       <fog attach="fog" args={[COLORS[theme].fog, 4.5, 8.5]} />
       <ambientLight intensity={0.6} />
       <Shape progress={progress} />

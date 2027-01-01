@@ -13,6 +13,10 @@ const Renderer = require('@prerenderer/renderer-puppeteer') as new (
 
 // https://vite.dev/config/
 export default defineConfig({
+	build: {
+		// repo is public — ship sourcemaps so PSI/Lighthouse can resolve them
+		sourcemap: true
+	},
 	plugins: [
 		react(),
 		vitePrerenderPlugin({

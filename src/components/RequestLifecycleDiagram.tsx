@@ -13,7 +13,12 @@ const CY = NODE_Y + NODE_H / 2;
 
 export function RequestLifecycleDiagram() {
     return (
-        <svg className="rl-svg" viewBox="0 0 900 220" role="img">
+        <svg
+            className="rl-svg"
+            viewBox="0 0 900 220"
+            role="img"
+            aria-label="Request lifecycle: HTTP request through auth, tenant resolver, RBAC guard, use case and tenant-isolated shared database"
+        >
             <title>Request lifecycle: HTTP request through auth, tenant resolver, RBAC guard, use case and tenant-isolated shared database</title>
             <defs>
                 <marker

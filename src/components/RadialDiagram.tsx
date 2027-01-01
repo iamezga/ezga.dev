@@ -71,7 +71,13 @@ export function RadialDiagram({
   const vbH = maxY - minY + pad * 2;
 
   return (
-    <svg className="rd-svg" viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} role="img">
+    <svg
+      className="rd-svg"
+      viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
+      role="img"
+      aria-label={`${center} radial diagram: ${nodes.map((n) => n.label).join(', ')}`}
+    >
+      <title>{`${center} radial diagram: ${nodes.map((n) => n.label).join(', ')}`}</title>
       {ringLinks.map((l, i) => (
         <path key={`ring-${i}`} className="rd-ring" d={l.d} />
       ))}

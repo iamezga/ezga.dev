@@ -15,7 +15,12 @@ const FB_RESULT = { x: 745, y: 165, w: 145, h: 60 };
 
 export function XirrSolverDiagram() {
     return (
-        <svg className="rl-svg xs-svg" viewBox="0 0 920 260" role="img">
+        <svg
+            className="rl-svg xs-svg"
+            viewBox="0 0 920 260"
+            role="img"
+            aria-label="XIRR solver convergence pipeline: cash flows enter Newton-Raphson iteration, a tolerance check either converges to a SolverResult or falls back to a bounded bisection/Brent solver that never returns silent NaN"
+        >
             <title>XIRR solver convergence pipeline: cash flows enter Newton-Raphson iteration, a tolerance check either converges to a SolverResult or falls back to a bounded bisection/Brent solver that never returns silent NaN</title>
             <defs>
                 <marker
