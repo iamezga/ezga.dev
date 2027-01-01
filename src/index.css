@@ -2532,3 +2532,32 @@ section {
     padding: 0.7rem 0.9rem;
     margin: 0;
 }
+
+/* xirr solver diagram */
+.xs-svg .rd-label {
+    font-size: 11px;
+}
+
+.xs-svg .rd-center-label {
+    font-size: 12px;
+}
+
+.xs-fb-line {
+    fill: none;
+    stroke: #f59e0b;
+    stroke-opacity: 0.6;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+}
+
+.xs-arrowhead-amber {
+    fill: #f59e0b;
+    fill-opacity: 0.8;
+}
+
+.xs-fb-label {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-anchor: middle;
+}

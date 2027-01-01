@@ -15,11 +15,16 @@ export interface ProjectCompatRow {
     behavior: string;
 }
 
-export interface ProjectDiagram {
-    type: "mermaid";
-    code: string;
-    foot?: string;
-}
+export type ProjectDiagram =
+    | {
+          type: "mermaid";
+          code: string;
+          foot?: string;
+      }
+    | {
+          type: "xirr-solver";
+          foot?: string;
+      };
 
 export interface ProjectBlock {
     title: string;
@@ -1025,8 +1030,7 @@ export const translations = {
                             "tab": "solver",
                             "body": "`xirrStrict` resuelve la tasa que anula el XNPV de una serie de flujos fechados. Parte de una aproximación inicial y itera con Newton-Raphson; si el método diverge o no hay cambio de signo en el intervalo, cae a bisección/Brent. El resultado es un `SolverResult` estructurado con `status`, `root` e iteraciones — nunca un `NaN` silencioso en la variante strict.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart TD\n  A[\"cashFlows + dates\"] --> B[\"initial guess\"]\n  B --> C{\"Newton-Raphson\"}\n  C -->|\"|f(x)| ≤ tolerance\"| D[\"SolverResult\"<br/>converged\"]\n  C -->|\"diverges / no sign change\"| E[\"bisection · Brent fallback\"]\n  E --> D\n  C -->|\"max iterations\"| F[\"status: not-converged\"]",
+                                "type": "xirr-solver",
                                 "foot": "la API legacy devuelve number/NaN; *Strict devuelve SolverResult con estado explícito"
                             },
                             "items": [
@@ -2135,8 +2139,7 @@ export const translations = {
                             "tab": "solver",
                             "body": "`xirrStrict` solves for the rate that zeroes the XNPV of a series of dated cash flows. It starts from an initial guess and iterates with Newton-Raphson; if the method diverges or there is no sign change in the interval, it falls back to bisection/Brent. The result is a structured `SolverResult` with `status`, `root` and iterations — never a silent `NaN` in the strict variant.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart TD\n  A[\"cashFlows + dates\"] --> B[\"initial guess\"]\n  B --> C{\"Newton-Raphson\"}\n  C -->|\"|f(x)| ≤ tolerance\"| D[\"SolverResult\"<br/>converged\"]\n  C -->|\"diverges / no sign change\"| E[\"bisection · Brent fallback\"]\n  E --> D\n  C -->|\"max iterations\"| F[\"status: not-converged\"]",
+                                "type": "xirr-solver",
                                 "foot": "the legacy API returns number/NaN; *Strict returns a SolverResult with explicit status"
                             },
                             "items": [

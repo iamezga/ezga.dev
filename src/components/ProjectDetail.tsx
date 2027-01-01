@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
 import { MermaidDiagram } from './MermaidDiagram';
+import { XirrSolverDiagram } from './XirrSolverDiagram';
 import { RequestLifecycleDiagram } from './RequestLifecycleDiagram';
 import { DomainMapDiagram } from './DomainMapDiagram';
 import { ApiContractInspector } from './ApiContractInspector';
@@ -125,6 +126,16 @@ function renderBlockContent(block: ProjectBlock) {
         ))}
       {block.diagram?.type === 'mermaid' && (
         <MermaidDiagram code={block.diagram.code} foot={block.diagram.foot} />
+      )}
+      {block.diagram?.type === 'xirr-solver' && (
+        <div className="pd-diagram pd-mermaid">
+          <XirrSolverDiagram />
+          {block.diagram.foot && (
+            <p className="pd-mermaid-foot">
+              <HighlightText text={block.diagram.foot} />
+            </p>
+          )}
+        </div>
       )}
       {block.items && block.items.length > 0 && (
         <ul className="exp-detail-hits">
