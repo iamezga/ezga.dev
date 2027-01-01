@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { parseRoute, projectPath } from './routing';
@@ -9,9 +9,12 @@ import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Stack } from './components/Stack';
 import { Projects } from './components/Projects';
-import { ProjectDetail } from './components/ProjectDetail';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+
+const ProjectDetail = lazy(() =>
+  import('./components/ProjectDetail').then((m) => ({ default: m.ProjectDetail })),
+);
 
 function SkipLink() {
   const { t } = useApp();
@@ -25,6 +28,26 @@ function SkipLink() {
 function SeoManager() {
   useDocumentMeta();
   return null;
+}
+
+// Code-split the case-study view: the chunk (diagrams, inspector, playground)
+// is only fetched the first time a project route is opened. Once mounted it
+// stays mounted so the AnimatePresence exit animation still plays.
+function LazyProjectDetail() {
+  const { pathname } = useApp();
+  const isProjectRoute = parseRoute(pathname).slug !== null;
+  const [mounted, setMounted] = useState(isProjectRoute);
+
+  useEffect(() => {
+    if (isProjectRoute) setMounted(true);
+  }, [isProjectRoute]);
+
+  if (!mounted) return null;
+  return (
+    <Suspense fallback={null}>
+      <ProjectDetail />
+    </Suspense>
+  );
 }
 
 function RouterEffects() {
@@ -97,7 +120,7 @@ export default function App() {
         <Projects />
         <Contact />
       </main>
-      <ProjectDetail />
+      <LazyProjectDetail />
       <Footer />
     </AppProvider>
   );

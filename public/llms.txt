@@ -1,55 +1,17 @@
-# Ezequiel Garay — ezga.dev
+# ezga.dev — Ezequiel Garay
 
-> Backend-leaning fullstack software engineer based in Barcelona, Spain. 6+ years building production backend systems, multi-tenant SaaS platforms and end-to-end products with TypeScript, Node.js, React and PostgreSQL.
+> Backend-Leaning Fullstack Software Engineer based in Barcelona. Specialized in TypeScript, Node.js, Clean Architecture, PostgreSQL, multi-tenant SaaS backends, and zero-dependency financial libraries.
 
-## Profile
+## Core Pages
+- [Home (English)](https://ezga.dev/): Main portfolio, experience, technical stack, and featured case studies.
+- [Inicio (Español)](https://ezga.dev/es): Versión en español del portfolio, experiencia y casos de estudio.
 
-- **Name:** Ezequiel Garay
-- **Role:** Backend-Leaning Fullstack Software Engineer
-- **Location:** Barcelona, Spain
-- **Languages:** Spanish (native), English (professional)
-- **GitHub:** https://github.com/iamezga
-- **LinkedIn:** https://es.linkedin.com/in/ezequiel-garay
-- **Email:** available via the contact section at https://ezga.dev/#contact
+## Case Studies
+- [01 — Multi-tenant SaaS (API)](https://ezga.dev/projects/multi-tenant-saas-api): Production B2B SaaS backend built with Clean Architecture, strict row-level tenant isolation (`organizationId`), RBAC + ACL permissions, Stripe idempotency, Transactional Outbox, and ~170 decoupled use cases.
+- [02 — financial-fns](https://ezga.dev/projects/financial-fns): Zero-dependency TypeScript financial library with exact decimal arithmetic and Excel parity (`XIRR`, `XNPV`, `PMT`, loans, depreciation, day-count conventions, fixed income, and treasury bills) with an interactive live playground.
 
-## Stack
-
-- **Core:** TypeScript, Node.js, JavaScript, PHP
-- **Frontend:** React, Vue, React Native
-- **Data:** PostgreSQL, MongoDB, Redis, Cassandra
-- **Infra & Tools:** AWS (EC2/S3), Docker, Dokku, Git, GitHub Actions
-- **Observability:** Sentry, Grafana, Axiom
-- **AI-Native workflow:** Devin, Claude, GitHub Copilot, Cursor
-
-## Experience
-
-- **2024–present — Lead Backend & Systems Developer, Grupo Konector (konector.com):** sole owner of architecture, databases, backend services and management interfaces for the group's energy division. REST APIs, pricing engines, web portals and automation pipelines. Reduced energy-comparison engine response times 96% and bulk tariff processing 90%.
-- **2021–2024 — Fullstack Developer, Solve The X (solvethex.com):** agency building custom web platforms and REST APIs; led end-to-end development of a financial credit-management platform.
-- **2021 — Fullstack Developer, Coometas (coometas.com):** sole developer of a social-impact platform connecting NGOs, local shops and vulnerable families; built the digital voucher engine, React Native app and PHP/Vue backoffice.
-- **2017–2020 — Self-taught & intensive bootcamp:** 60+ real-world projects covering web architecture, relational and non-relational databases.
-
-## Featured Case Studies
-
-### 01 — Multi-tenant SaaS (API)
-
-Production-grade TypeScript backend API on Clean Architecture: strict per-tenant data isolation (`organizationId` + `assertTenantScope`), scope-based RBAC + ACL, JWT sessions with Redis-cached context, Stripe billing with idempotent webhooks and transactional outbox, ~170 atomic use cases, ~330 test files / ~2,900 cases at 100% coverage, OpenAPI generated from the same validation rules the API enforces.
-
-- Live docs: https://api--ts-template.ezga.dev/docs
-- Frontend: https://multitenant-react-template.ezga.dev
-- Case study: https://ezga.dev/projects/multi-tenant-saas-api (ES: https://ezga.dev/es/projects/multi-tenant-saas-api)
-
-### 02 — financial-fns
-
-Zero-dependency TypeScript financial library with exact decimal arithmetic (own Decimal class — no Decimal.js needed). Loans, annuities, cash flows (`XIRR`/`XNPV`), depreciation, calendars, fixed income and treasury bills. Excel-compatible API, ESM + CJS, strict types.
-
-- GitHub: https://github.com/iamezga/financial-fns
-- npm: `npm i financial-fns` — https://www.npmjs.com/package/financial-fns
-- Docs: https://iamezga.github.io/financial-fns/
-- Case study: https://ezga.dev/projects/financial-fns (ES: https://ezga.dev/es/projects/financial-fns)
-
-## Site
-
-- Home (EN, default): https://ezga.dev/
-- Home (ES): https://ezga.dev/es
-- Sitemap: https://ezga.dev/sitemap.xml
-- Robots: https://ezga.dev/robots.txt
+## External Links & Documentation
+- [Multi-tenant SaaS Architecture Docs](https://api--ts-template.ezga.dev/docs): Technical documentation, data model, business flows, and ADRs.
+- [financial-fns on GitHub](https://github.com/iamezga/financial-fns): Open-source repository and test suite.
+- [financial-fns on NPM](https://www.npmjs.com/package/financial-fns): Published package (`npm i financial-fns`).
+- [ezga.dev Source Code on GitHub](https://github.com/iamezga/ezga.dev): Portfolio source code (React 19, TypeScript, Vite, Three.js).
