@@ -24,6 +24,17 @@ export type ProjectDiagram =
     | {
           type: "xirr-solver";
           foot?: string;
+      }
+    | {
+          type: "svg";
+          svg:
+              | "layered-arch"
+              | "rbac-acl"
+              | "identity-tenants"
+              | "b2b-connections"
+              | "data-model"
+              | "webhooks-sequence";
+          foot?: string;
       };
 
 export interface ProjectBlock {
@@ -544,8 +555,8 @@ export const translations = {
                             "tab": "architecture",
                             "body": "Clean Architecture estricta: `modules/` (dominios) depende de `lib/` y `core`, nunca de `http/`. Cada dominio es un módulo con manifiesto propio que declara `kind`, `audience` (tenant | platform | internal) y `consumes` — las dependencias cross-módulo están declaradas y validadas en arranque. Los ~170 use cases se registran por ID estable en `applicationManifest`, así que HTTP, OpenAPI, workers y frontend resuelven por ID: renombrar una clase nunca rompe el contrato.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart LR\n    subgraph tenant[\"Tenant domain modules\"]\n        auth[auth] --> user[user]\n        auth --> organization\n        auth --> membership\n        auth --> billing\n        auth --> module\n        membership[membership] --> role[role]\n        membership --> organization\n        membership --> billing\n        membership --> permission[permission]\n        membership --> user\n        membership --> module\n        organization[organization] --> membership\n        organization --> billing\n        organization --> module\n        role --> permission\n        role --> organization\n        role --> module\n        billing[billing] --> membership\n        billing --> organization\n        team[team] --> membership\n        workspace[workspace] --> module\n        access[access] --> membership\n        access --> team\n        access --> workspace\n        access --> notes[notes]\n        notes --> workspace\n        connections[connections] --> organization\n        connections --> workspace\n    end\n    subgraph platform[\"Platform modules (system.*)\"]\n        sysaccess[system.access] --> membership\n        sysaccess --> organization\n        sysaccess --> role\n        sysaccess --> permission\n        sysaccess --> module\n        systenants[system.tenants] --> organization\n        syscatalog[system.catalog] --> permission\n        syscatalog --> organization\n        sysaudit[system.audit] -.-> audit[audit]\n        sysbilling[system.billing] -.-> billing\n    end\n    infra[saga · session] -.-> tenant",
+                                "type": "svg",
+                                "svg": "layered-arch",
                                 "foot": "los módulos tenant solo consumen repositorios declarados en `consumes`"
                             },
                             "items": [
@@ -559,8 +570,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "El sistema combina tres mecanismos de autorización que se evalúan en capas, cada uno documentado como ADR.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart TD\n    P[\"Permission<br/>scope: GLOBAL | OWNER | TENANT | SYSTEM | USER\"]\n    RP[\"RolePermission<br/>(role baseline)\"]\n    MP[\"MembershipPermission<br/>(per-membership override)\"]\n    R[\"Role<br/>type: custom | template | system<br/>organizationId NULL = catalog\"]\n    M[\"Membership\"]\n\n    P --> RP --> R --> M\n    P --> MP --> M\n\n    M -.->|\"+ all active GLOBAL perms<br/>(implicit, never stored)\"| P\n    M -.->|\"owner-ness derived:<br/>role.key='owner' + type template/system\"| R",
+                                "type": "svg",
+                                "svg": "rbac-acl",
                                 "foot": "los permisos GLOBAL son implícitos; la ownership se deriva del rol"
                             },
                             "items": [
@@ -575,8 +586,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "El núcleo identitario modela la tenancy como agregados: un `User` tiene `Membership`s dentro de `Organization`s; cada membership se clasifica con `MembershipType`, recibe un `Role` del catálogo de plataforma y puede llevar `MembershipPermission` overrides. Las `Session` ligan user+membership y cachean el contexto en Redis; las `Invitation` se crean por email y solo activan la cuenta al aceptar.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
+                                "type": "svg",
+                                "svg": "identity-tenants",
                                 "foot": "esquema de identidad y tenancy"
                             },
                             "items": [
@@ -590,8 +601,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "La colaboración cross-tenant funciona como módulo satélite `connections` sin debilitar el aislamiento: `OrganizationConnection` direccional (requester→provider, encontrada por `slug` de la org) con ciclo `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, y `SharedContainer` como grant read-only de un `Container` más todo su subárbol — el share ES el grant, las ACLs del provider no aplican a los consumidores.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart LR\n    subgraph OrgA[\"Requester org (consumer)\"]\n        UA[\"member with<br/>connections.* permission\"]\n    end\n    subgraph OrgB[\"Provider org (owner of the data)\"]\n        UB[\"member with<br/>connections.* permission\"]\n        C[\"Container + subtree<br/>(containers, items)\"]\n    end\n    CONN[\"OrganizationConnection<br/>PENDING → ACTIVE\"]\n    SHARE[\"SharedContainer<br/>(the grant)\"]\n\n    UA -->|\"request by org slug\"| CONN\n    UB -->|\"accept / decline\"| CONN\n    UB -->|\"share container\"| SHARE\n    SHARE -.->|\"read-only\"| UA\n    SHARE --- C",
+                                "type": "svg",
+                                "svg": "b2b-connections",
                                 "foot": "autorización por request, sin caché — revocar corta el acceso en la siguiente llamada"
                             },
                             "items": [
@@ -604,8 +615,8 @@ export const translations = {
                             "tab": "data",
                             "body": "Postgres vía Prisma como fuente de verdad transaccional, Redis para sesiones y caché de grants, MongoDB como provider opcional de auditoría (elegido por `AUDIT_PROVIDER`). El workspace es un motor polimórfico `ItemType → Container → Item`: `ItemType` define `fieldSchema` JSON-Schema, `Container` anida jerárquicamente con `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) e `Item` valida `customFields` contra el schema de su tipo. `Team`/`TeamMember` agrupan memberships para grants de ACL; `Note` se ancla a recursos por soft-ref.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "erDiagram\n    Organization ||--o{ ItemType : \"owns (NULL = global catalog)\"\n    Organization ||--o{ Container : \"owns\"\n    Container ||--o{ Container : \"nests via parentId\"\n    Container ||--o{ Item : \"holds\"\n    ItemType ||--o{ Item : \"types\"\n    Item ||--o{ ItemInteraction : \"receives\"\n    User ||--o{ ItemInteraction : \"creates\"",
+                                "type": "svg",
+                                "svg": "data-model",
                                 "foot": "las entidades del workspace engine"
                             },
                             "items": [
@@ -619,8 +630,8 @@ export const translations = {
                             "tab": "comms",
                             "body": "Cada evento de dominio exportable se refleja en `OutboxEvent` vía un publisher `subscribeAll` (dual-write) y lo drena `WebhookDrainJob` desde la queue `webhooks`: POSTs firmados con HMAC-SHA256, al menos una vez y backoff exponencial. `WebhookEndpoint` exige una lista no vacía de eventos del catálogo `WebhookEventDefinition` — los eventos nuevos son no exportables por defecto y el publisher los descarta antes de persistir. Los cálculos de prorrateo y ciclos de facturación usan aritmética decimal exacta, sin errores de coma flotante.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
+                                "type": "svg",
+                                "svg": "webhooks-sequence",
                                 "foot": "el catálogo decide qué eventos pueden salir de la plataforma"
                             }
                         },
@@ -1653,8 +1664,8 @@ export const translations = {
                             "tab": "architecture",
                             "body": "Strict Clean Architecture: `modules/` (domains) depends on `lib/` and `core`, never on `http/`. Each domain is a module with its own manifest declaring `kind`, `audience` (tenant | platform | internal) and `consumes` — cross-module dependencies are declared and validated at boot. The ~170 use cases register under stable IDs in `applicationManifest`, so HTTP, OpenAPI, workers and the frontend all resolve by ID: renaming a class never breaks the contract.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart LR\n    subgraph tenant[\"Tenant domain modules\"]\n        auth[auth] --> user[user]\n        auth --> organization\n        auth --> membership\n        auth --> billing\n        auth --> module\n        membership[membership] --> role[role]\n        membership --> organization\n        membership --> billing\n        membership --> permission[permission]\n        membership --> user\n        membership --> module\n        organization[organization] --> membership\n        organization --> billing\n        organization --> module\n        role --> permission\n        role --> organization\n        role --> module\n        billing[billing] --> membership\n        billing --> organization\n        team[team] --> membership\n        workspace[workspace] --> module\n        access[access] --> membership\n        access --> team\n        access --> workspace\n        access --> notes[notes]\n        notes --> workspace\n        connections[connections] --> organization\n        connections --> workspace\n    end\n    subgraph platform[\"Platform modules (system.*)\"]\n        sysaccess[system.access] --> membership\n        sysaccess --> organization\n        sysaccess --> role\n        sysaccess --> permission\n        sysaccess --> module\n        systenants[system.tenants] --> organization\n        syscatalog[system.catalog] --> permission\n        syscatalog --> organization\n        sysaudit[system.audit] -.-> audit[audit]\n        sysbilling[system.billing] -.-> billing\n    end\n    infra[saga · session] -.-> tenant",
+                                "type": "svg",
+                                "svg": "layered-arch",
                                 "foot": "tenant modules only consume repositories declared in `consumes`"
                             },
                             "items": [
@@ -1668,8 +1679,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "The system combines three authorization mechanisms evaluated in layers, each documented as an ADR.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart TD\n    P[\"Permission<br/>scope: GLOBAL | OWNER | TENANT | SYSTEM | USER\"]\n    RP[\"RolePermission<br/>(role baseline)\"]\n    MP[\"MembershipPermission<br/>(per-membership override)\"]\n    R[\"Role<br/>type: custom | template | system<br/>organizationId NULL = catalog\"]\n    M[\"Membership\"]\n\n    P --> RP --> R --> M\n    P --> MP --> M\n\n    M -.->|\"+ all active GLOBAL perms<br/>(implicit, never stored)\"| P\n    M -.->|\"owner-ness derived:<br/>role.key='owner' + type template/system\"| R",
+                                "type": "svg",
+                                "svg": "rbac-acl",
                                 "foot": "GLOBAL permissions are implicit; ownership is derived from the role"
                             },
                             "items": [
@@ -1684,8 +1695,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "The identity core models tenancy as aggregates: a `User` holds `Membership`s inside `Organization`s; each membership is classified by `MembershipType`, assigned a platform-catalog `Role` and can carry `MembershipPermission` overrides. `Session`s bind user+membership and cache the context in Redis; `Invitation`s are created by email and only activate the account on accept.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "erDiagram\n    User ||--o{ Membership : \"has\"\n    Organization ||--o{ Membership : \"employs\"\n    Organization ||--o{ OrganizationType : \"typed as\"\n    MembershipType ||--o{ Membership : \"classifies\"\n    Membership }o--|| Role : \"assigned\"\n    Role ||--o{ RolePermission : \"baseline\"\n    Permission ||--o{ RolePermission : \"granted by\"\n    Membership ||--o{ MembershipPermission : \"overrides\"\n    Permission ||--o{ MembershipPermission : \"overridden by\"\n    Membership ||--o{ Session : \"authenticates\"\n    User ||--o{ Session : \"owns\"\n    Organization ||--o{ Invitation : \"receives\"\n    User ||--o{ Invitation : \"sent by\"",
+                                "type": "svg",
+                                "svg": "identity-tenants",
                                 "foot": "identity & tenancy schema"
                             },
                             "items": [
@@ -1699,8 +1710,8 @@ export const translations = {
                             "tab": "tenancy",
                             "body": "Cross-tenant collaboration ships as a satellite `connections` module without weakening isolation: directional `OrganizationConnection` (requester→provider, found by org `slug`) with lifecycle `PENDING → ACTIVE → {SUSPENDED, REVOKED, DECLINED}`, and `SharedContainer` as a read-only grant of a `Container` plus its full subtree — the share IS the grant, provider ACLs don't apply to consumers.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "flowchart LR\n    subgraph OrgA[\"Requester org (consumer)\"]\n        UA[\"member with<br/>connections.* permission\"]\n    end\n    subgraph OrgB[\"Provider org (owner of the data)\"]\n        UB[\"member with<br/>connections.* permission\"]\n        C[\"Container + subtree<br/>(containers, items)\"]\n    end\n    CONN[\"OrganizationConnection<br/>PENDING → ACTIVE\"]\n    SHARE[\"SharedContainer<br/>(the grant)\"]\n\n    UA -->|\"request by org slug\"| CONN\n    UB -->|\"accept / decline\"| CONN\n    UB -->|\"share container\"| SHARE\n    SHARE -.->|\"read-only\"| UA\n    SHARE --- C",
+                                "type": "svg",
+                                "svg": "b2b-connections",
                                 "foot": "per-request authorization, no cache — revoke cuts access on the next call"
                             },
                             "items": [
@@ -1713,8 +1724,8 @@ export const translations = {
                             "tab": "data",
                             "body": "Postgres via Prisma as the transactional source of truth, Redis for sessions and grant caching, MongoDB as an optional audit provider (selected via `AUDIT_PROVIDER`). The workspace is a polymorphic `ItemType → Container → Item` engine: `ItemType` defines a JSON-Schema `fieldSchema`, `Container` nests hierarchically with `visibility` (`PRIVATE | ORG_INTERNAL | SHARED_B2B | PUBLIC`) and `Item` validates `customFields` against its type's schema. `Team`/`TeamMember` group memberships for ACL grants; `Note` anchors to resources via soft-refs.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "erDiagram\n    Organization ||--o{ ItemType : \"owns (NULL = global catalog)\"\n    Organization ||--o{ Container : \"owns\"\n    Container ||--o{ Container : \"nests via parentId\"\n    Container ||--o{ Item : \"holds\"\n    ItemType ||--o{ Item : \"types\"\n    Item ||--o{ ItemInteraction : \"receives\"\n    User ||--o{ ItemInteraction : \"creates\"",
+                                "type": "svg",
+                                "svg": "data-model",
                                 "foot": "the workspace engine entities"
                             },
                             "items": [
@@ -1728,8 +1739,8 @@ export const translations = {
                             "tab": "comms",
                             "body": "Every exportable domain event is mirrored into `OutboxEvent` via a `subscribeAll` publisher (dual-write) and drained by `WebhookDrainJob` from the `webhooks` queue: HMAC-SHA256 signed POSTs, at-least-once delivery and exponential backoff. `WebhookEndpoint` requires a non-empty list of events from the `WebhookEventDefinition` catalog — new events are non-exportable by default and the publisher skips them before persisting. Proration and billing-cycle math uses exact-decimal arithmetic — no floating-point errors.",
                             "diagram": {
-                                "type": "mermaid",
-                                "code": "sequenceDiagram\n    participant UC as Use case\n    participant DE as domainEvents (in-process)\n    participant OP as Outbox publisher\n    participant DB as Postgres (OutboxEvent)\n    participant Q as webhooks queue\n    participant W as WebhookDrainJob\n    participant EP as Org webhook endpoint\n\n    UC->>DE: emit('workspace.item.created', payload)\n    DE->>OP: subscribeAll handler\n    OP->>OP: exportable? (WebhookEventDefinition catalog)\n    OP->>DB: insert OutboxEvent (org, eventType, payload)\n    OP->>Q: dispatch WebhookDrainJob\n    Q->>W: drain due rows\n    W->>EP: POST signed payload (HMAC-SHA256)",
+                                "type": "svg",
+                                "svg": "webhooks-sequence",
                                 "foot": "the catalog decides which events may leave the platform"
                             }
                         },

@@ -2561,3 +2561,71 @@ section {
     font-size: 9px;
     text-anchor: middle;
 }
+
+/* deep-dive inline diagrams */
+.dd-edge-label {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-anchor: middle;
+}
+
+.dd-bus {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: 0.5;
+    stroke-width: 1.2;
+}
+
+.dd-bus-stub {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: 0.5;
+    stroke-width: 1.2;
+}
+
+.dd-dash {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: 0.65;
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+}
+
+.dd-edge-solid {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: 0.6;
+    stroke-width: 1.2;
+}
+
+.dd-arrowhead-muted {
+    fill: var(--muted);
+}
+
+.dd-group-rect {
+    fill: rgba(255, 255, 255, 0.02);
+    stroke: var(--line-strong);
+    stroke-dasharray: 4 4;
+}
+
+.dd-group-label {
+    fill: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dd-chip-label {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-anchor: middle;
+}
+
+.dd-label-bg {
+    fill: var(--bg-raise);
+    stroke: var(--line);
+}

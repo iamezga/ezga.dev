@@ -3,6 +3,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
 import { MermaidDiagram } from './MermaidDiagram';
+import {
+    B2BConnectionsDiagram,
+    DataModelDiagram,
+    IdentityTenantsDiagram,
+    LayeredArchitectureDiagram,
+    RbacAclDiagram,
+    WebhooksSequenceDiagram,
+} from './DeepDiveDiagrams';
 import { XirrSolverDiagram } from './XirrSolverDiagram';
 import { RequestLifecycleDiagram } from './RequestLifecycleDiagram';
 import { DomainMapDiagram } from './DomainMapDiagram';
@@ -130,6 +138,21 @@ function renderBlockContent(block: ProjectBlock) {
       {block.diagram?.type === 'xirr-solver' && (
         <div className="pd-diagram pd-mermaid">
           <XirrSolverDiagram />
+          {block.diagram.foot && (
+            <p className="pd-mermaid-foot">
+              <HighlightText text={block.diagram.foot} />
+            </p>
+          )}
+        </div>
+      )}
+      {block.diagram?.type === 'svg' && (
+        <div className="pd-diagram pd-mermaid">
+          {block.diagram.svg === 'layered-arch' && <LayeredArchitectureDiagram />}
+          {block.diagram.svg === 'rbac-acl' && <RbacAclDiagram />}
+          {block.diagram.svg === 'identity-tenants' && <IdentityTenantsDiagram />}
+          {block.diagram.svg === 'b2b-connections' && <B2BConnectionsDiagram />}
+          {block.diagram.svg === 'data-model' && <DataModelDiagram />}
+          {block.diagram.svg === 'webhooks-sequence' && <WebhooksSequenceDiagram />}
           {block.diagram.foot && (
             <p className="pd-mermaid-foot">
               <HighlightText text={block.diagram.foot} />
