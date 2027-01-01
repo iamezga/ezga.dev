@@ -17,6 +17,7 @@ import { DomainMapDiagram } from './DomainMapDiagram';
 import { ApiContractInspector } from './ApiContractInspector';
 import { DecimalPipelineDiagram } from './DecimalPipelineDiagram';
 import { FinancialPlayground } from './FinancialPlayground';
+import { ZoomableDiagram, type ZoomDiagramLabels } from './ZoomableDiagram';
 import { ProjectBlocks } from './ProjectBlocks';
 import { HighlightText } from './HighlightText';
 import type { ProjectBlock, ProjectCard, Translations } from '../i18n';
@@ -123,7 +124,7 @@ function InstallCmd({ cmd, copyLabel, copiedLabel }: { cmd: string; copyLabel: s
   );
 }
 
-function renderBlockContent(block: ProjectBlock) {
+function renderBlockContent(block: ProjectBlock, zoom: ZoomDiagramLabels) {
   return (
     <>
       {block.body &&
@@ -133,11 +134,20 @@ function renderBlockContent(block: ProjectBlock) {
           </p>
         ))}
       {block.diagram?.type === 'mermaid' && (
-        <MermaidDiagram code={block.diagram.code} foot={block.diagram.foot} />
+        <ZoomableDiagram title={block.title} labels={zoom}>
+          <MermaidDiagram code={block.diagram.code} />
+        </ZoomableDiagram>
+      )}
+      {block.diagram?.foot && block.diagram.type === 'mermaid' && (
+        <p className="pd-mermaid-foot">
+          <HighlightText text={block.diagram.foot} />
+        </p>
       )}
       {block.diagram?.type === 'xirr-solver' && (
         <div className="pd-diagram pd-mermaid">
-          <XirrSolverDiagram />
+          <ZoomableDiagram title={block.title} labels={zoom}>
+            <XirrSolverDiagram />
+          </ZoomableDiagram>
           {block.diagram.foot && (
             <p className="pd-mermaid-foot">
               <HighlightText text={block.diagram.foot} />
@@ -147,12 +157,14 @@ function renderBlockContent(block: ProjectBlock) {
       )}
       {block.diagram?.type === 'svg' && (
         <div className="pd-diagram pd-mermaid">
-          {block.diagram.svg === 'layered-arch' && <LayeredArchitectureDiagram />}
-          {block.diagram.svg === 'rbac-acl' && <RbacAclDiagram />}
-          {block.diagram.svg === 'identity-tenants' && <IdentityTenantsDiagram />}
-          {block.diagram.svg === 'b2b-connections' && <B2BConnectionsDiagram />}
-          {block.diagram.svg === 'data-model' && <DataModelDiagram />}
-          {block.diagram.svg === 'webhooks-sequence' && <WebhooksSequenceDiagram />}
+          <ZoomableDiagram title={block.title} labels={zoom}>
+            {block.diagram.svg === 'layered-arch' && <LayeredArchitectureDiagram />}
+            {block.diagram.svg === 'rbac-acl' && <RbacAclDiagram />}
+            {block.diagram.svg === 'identity-tenants' && <IdentityTenantsDiagram />}
+            {block.diagram.svg === 'b2b-connections' && <B2BConnectionsDiagram />}
+            {block.diagram.svg === 'data-model' && <DataModelDiagram />}
+            {block.diagram.svg === 'webhooks-sequence' && <WebhooksSequenceDiagram />}
+          </ZoomableDiagram>
           {block.diagram.foot && (
             <p className="pd-mermaid-foot">
               <HighlightText text={block.diagram.foot} />
@@ -328,7 +340,13 @@ export function ProjectDetail() {
                       <span className="project-code-name">request-lifecycle.svg</span>
                     </div>
                     <div className="project-diagram-body pd-diagram-body-wide">
-                      <RequestLifecycleDiagram />
+                      <ZoomableDiagram
+                        title={p.caseStudy.requestFlow}
+                        subtitle="request-lifecycle.svg"
+                        labels={p.caseStudy}
+                      >
+                        <RequestLifecycleDiagram />
+                      </ZoomableDiagram>
                     </div>
                   </div>
                 </section>
@@ -345,7 +363,13 @@ export function ProjectDetail() {
                       <span className="project-code-name">decimal-pipeline.svg</span>
                     </div>
                     <div className="project-diagram-body pd-diagram-body-wide">
-                      <DecimalPipelineDiagram />
+                      <ZoomableDiagram
+                        title={p.caseStudy.decimalEngine}
+                        subtitle="decimal-pipeline.svg"
+                        labels={p.caseStudy}
+                      >
+                        <DecimalPipelineDiagram />
+                      </ZoomableDiagram>
                     </div>
                   </div>
                 </section>
@@ -405,7 +429,13 @@ export function ProjectDetail() {
                       <span className="project-code-name">domain-map.svg</span>
                     </div>
                     <div className="project-diagram-body pd-diagram-body-wide">
-                      <DomainMapDiagram />
+                      <ZoomableDiagram
+                        title={p.caseStudy.domains}
+                        subtitle="domain-map.svg"
+                        labels={p.caseStudy}
+                      >
+                        <DomainMapDiagram />
+                      </ZoomableDiagram>
                     </div>
                   </div>
                   <div className="pd-domains">
@@ -505,14 +535,14 @@ export function ProjectDetail() {
                     <ProjectBlocks
                       blocks={card.blocks}
                       tabs={tabs}
-                      renderBlock={(block) => renderBlockContent(block)}
+                      renderBlock={(block) => renderBlockContent(block, p.caseStudy)}
                     />
                   </section>
                 ) : (
                   card.blocks.map((block) => (
                     <section className="pd-block section--project" key={block.title}>
                       <h2 className="pd-label">{block.title}</h2>
-                      {renderBlockContent(block)}
+                      {renderBlockContent(block, p.caseStudy)}
                     </section>
                   ))
                 )

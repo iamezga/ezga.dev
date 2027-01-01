@@ -446,6 +446,10 @@ export const translations = {
                 "decimalEngine": "Motor decimal & pipeline de cálculo",
                 "liveCalculator": "Calculadora financiera en vivo",
                 "modules": "Módulos & compatibilidad Excel",
+                "expand": "Ampliar",
+                "zoomReset": "Restablecer",
+                "zoomHint": "Desliza para explorar el diagrama · Usa +/- para ajustar zoom",
+                "closeDialog": "Cerrar diagrama",
                 "tabs": {
                     "architecture": "Capas & Clean Architecture",
                     "tenancy": "Auth, RBAC & Tenancy",
@@ -1555,6 +1559,10 @@ export const translations = {
                 "decimalEngine": "Decimal engine & calculation pipeline",
                 "liveCalculator": "Live financial calculator",
                 "modules": "Modules & Excel parity",
+                "expand": "Expand",
+                "zoomReset": "Reset",
+                "zoomHint": "Pan to explore the diagram · Use +/- to zoom",
+                "closeDialog": "Close diagram",
                 "tabs": {
                     "architecture": "Layers & Clean Architecture",
                     "tenancy": "Auth, RBAC & Tenancy",

@@ -322,9 +322,9 @@ export function B2BConnectionsDiagram() {
             <Node x={270} y={20} w={340} h={66} title="OrganizationConnection" sub="PENDING → ACTIVE · direction" accent />
 
             <Arrow id="dd-b2b-arrow" d="M 360 86 L 200 145" />
-            <LineBadge cx={265} cy={114} text="request by org slug" />
+            <LineBadge cx={230} cy={114} text="request by org slug" />
             <Arrow id="dd-b2b-arrow" d="M 520 86 L 680 145" />
-            <LineBadge cx={615} cy={114} text="accept / decline" />
+            <LineBadge cx={650} cy={114} text="accept / decline" />
 
             <text className="dd-group-label" x={200} y={136} style={{ textAnchor: 'middle' }}>
                 Requester org · consumer
