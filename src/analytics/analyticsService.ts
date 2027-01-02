@@ -25,7 +25,16 @@ export const initAnalytics = () => {
 
     if (CLARITY_ID) {
         clarity.init(CLARITY_ID);
-        clarity.consent();
+        const w = window as unknown as {
+            clarity?: (...args: unknown[]) => void;
+        };
+        if (typeof w.clarity === 'function') {
+            w.clarity('consent');
+            w.clarity('consentv2', {
+                analytics_Storage: 'granted',
+                ad_Storage: 'denied',
+            });
+        }
     }
 
     isInitialized = true;
