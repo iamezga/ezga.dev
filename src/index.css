@@ -1784,6 +1784,107 @@ section {
     color: var(--faint);
 }
 
+.footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.footer-cookies {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--faint);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-cookies:hover {
+    color: var(--text);
+}
+
+/* ---------- legal / cookie policy ---------- */
+
+.legal-page {
+    padding: 9rem 0 5rem;
+}
+
+.legal-inner {
+    max-width: 760px;
+}
+
+.legal-inner h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+}
+
+.legal-intro {
+    color: var(--faint);
+    margin-bottom: 3rem;
+}
+
+.legal-section {
+    padding: 0;
+    margin-bottom: 2.5rem;
+}
+
+.legal-section h2 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.legal-section p {
+    color: var(--faint);
+    font-size: 0.95rem;
+}
+
+.cookie-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+}
+
+.cookie-table th,
+.cookie-table td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.cookie-table th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    background: var(--bg-raise);
+}
+
+.cookie-table td {
+    color: var(--faint);
+}
+
+.cookie-table td:first-child {
+    font-family: var(--font-mono);
+    color: var(--text);
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .cookie-table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
 /* ---------- reveal helpers ---------- */
 
 .reveal-line {

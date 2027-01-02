@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
-import { parseRoute, projectPath } from './routing';
+import { isCookiesPath, parseRoute, projectPath } from './routing';
+import { CookieConsentBanner } from './analytics/CookieConsentBanner';
+import { usePageTracking } from './analytics/usePageTracking';
 import { Backdrop } from './components/Backdrop';
 import { Cursor } from './components/Cursor';
 import { Navbar } from './components/Navbar';
@@ -10,6 +12,7 @@ import { About } from './components/About';
 import { Stack } from './components/Stack';
 import { Projects } from './components/Projects';
 import { Contact } from './components/Contact';
+import { CookiePolicyPage } from './components/CookiePolicyPage';
 import { Footer } from './components/Footer';
 
 const ProjectDetail = lazy(() =>
@@ -28,6 +31,25 @@ function SkipLink() {
 function SeoManager() {
   useDocumentMeta();
   return null;
+}
+
+function PageTracker() {
+  usePageTracking();
+  return null;
+}
+
+function Main() {
+  const { pathname } = useApp();
+  if (isCookiesPath(pathname)) return <CookiePolicyPage />;
+  return (
+    <main id="main">
+      <Hero />
+      <About />
+      <Stack />
+      <Projects />
+      <Contact />
+    </main>
+  );
 }
 
 // Code-split the case-study view: the chunk (diagrams, inspector, playground)
@@ -108,20 +130,16 @@ export default function App() {
   return (
     <AppProvider>
       <RouterEffects />
+      <PageTracker />
       <SeoManager />
       <SkipLink />
       <Backdrop />
       <Cursor />
       <Navbar />
-      <main id="main">
-        <Hero />
-        <About />
-        <Stack />
-        <Projects />
-        <Contact />
-      </main>
+      <Main />
       <LazyProjectDetail />
       <Footer />
+      <CookieConsentBanner />
     </AppProvider>
   );
 }

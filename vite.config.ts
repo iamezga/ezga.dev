@@ -28,7 +28,7 @@ export default defineConfig({
 				executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
 				args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
 			}),
-			routes: ['/']
+			routes: ['/', '/cookies', '/es/cookies']
 		})
 	],
 })

@@ -1,6 +1,12 @@
 # Build stage
 FROM node:22-alpine AS build
 WORKDIR /app
+# Vite inlines VITE_* vars at build time — passed by Dokku as --build-arg
+# via DOKKU_DOCKER_BUILD_OPTS (see dokku config:show ezga)
+ARG VITE_GA_MEASUREMENT_ID=""
+ARG VITE_CLARITY_PROJECT_ID=""
+ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID \
+    VITE_CLARITY_PROJECT_ID=$VITE_CLARITY_PROJECT_ID
 RUN apk add --no-cache chromium
 ENV PUPPETEER_SKIP_DOWNLOAD=true \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser

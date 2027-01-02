@@ -15,7 +15,10 @@
     "financial-fns": "^1.1.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
+    "react-cookie-consent": "^10.0.2",
     "react-dom": "^19.3.1",
+    "react-ga4": "^3.0.1",
+    "react-microsoft-clarity": "^2.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

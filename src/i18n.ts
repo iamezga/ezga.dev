@@ -1256,7 +1256,61 @@ export const translations = {
         },
         "footer": {
             "rights": "Todos los derechos reservados.",
-            "made": "Hecho con React + Vite"
+            "made": "Hecho con React + Vite",
+            "settings": "Configurar cookies"
+        },
+        "cookies": {
+            "banner": "Utilizamos cookies analíticas propias y de terceros (Google Analytics y Microsoft Clarity) para medir el tráfico, analizar la navegación y mejorar la web.",
+            "policyLink": "Política de Cookies",
+            "accept": "Aceptar cookies",
+            "decline": "Rechazar",
+            "page": {
+                "title": "Política de Cookies",
+                "intro": "Esta política explica qué cookies utiliza ezga.dev, con qué finalidad y cómo puedes gestionar tu consentimiento.",
+                "sections": [
+                    {
+                        "heading": "Qué son las cookies",
+                        "body": "Las cookies son pequeños archivos que los sitios web almacenan en tu dispositivo. Algunas son necesarias para que la web funcione; otras, como las analíticas, solo se activan si nos das tu consentimiento."
+                    },
+                    {
+                        "heading": "Cookies que utilizamos",
+                        "body": ""
+                    },
+                    {
+                        "heading": "Base jurídica",
+                        "body": "El tratamiento de datos analíticos se basa en tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento. No utilizamos cookies de publicidad ni rastreadores de perfiles."
+                    },
+                    {
+                        "heading": "Cómo gestionar tu consentimiento",
+                        "body": "Puedes aceptar o rechazar las cookies analíticas desde el banner que aparece en tu primera visita. Si rechazaste y cambias de opinión, o si quieres revocar tu consentimiento, usa el enlace «Configurar cookies» del pie de página. La web funciona con normalidad aunque rechaces las cookies analíticas."
+                    },
+                    {
+                        "heading": "Más información",
+                        "body": "Puedes escribirnos a través del formulario de contacto si tienes dudas sobre esta política o sobre el tratamiento de tus datos."
+                    }
+                ],
+                "tableHeaders": ["Cookie", "Proveedor", "Finalidad", "Duración"],
+                "rows": [
+                    {
+                        "name": "ezga_analytics_consent",
+                        "provider": "ezga.dev",
+                        "purpose": "Guarda tu decisión sobre el consentimiento de cookies.",
+                        "duration": "6 meses"
+                    },
+                    {
+                        "name": "_ga / _ga_*",
+                        "provider": "Google Analytics 4",
+                        "purpose": "Mide el tráfico y las páginas visitadas de forma agregada.",
+                        "duration": "2 años"
+                    },
+                    {
+                        "name": "_clck / _clsk",
+                        "provider": "Microsoft Clarity",
+                        "purpose": "Graba mapas de calor y sesiones anonimizadas para mejorar la usabilidad.",
+                        "duration": "1 año"
+                    }
+                ]
+            }
         }
     },
     "en": {
@@ -2369,7 +2423,61 @@ export const translations = {
         },
         "footer": {
             "rights": "All rights reserved.",
-            "made": "Built with React + Vite"
+            "made": "Built with React + Vite",
+            "settings": "Cookie settings"
+        },
+        "cookies": {
+            "banner": "We use our own and third-party analytics cookies (Google Analytics and Microsoft Clarity) to measure traffic, analyze navigation and improve the site.",
+            "policyLink": "Cookie Policy",
+            "accept": "Accept cookies",
+            "decline": "Decline",
+            "page": {
+                "title": "Cookie Policy",
+                "intro": "This policy explains which cookies ezga.dev uses, for what purpose, and how you can manage your consent.",
+                "sections": [
+                    {
+                        "heading": "What are cookies",
+                        "body": "Cookies are small files that websites store on your device. Some are necessary for the site to work; others, like analytics cookies, are only activated if you give us your consent."
+                    },
+                    {
+                        "heading": "Cookies we use",
+                        "body": ""
+                    },
+                    {
+                        "heading": "Legal basis",
+                        "body": "Analytics data processing is based on your consent (art. 6.1.a GDPR), which you can withdraw at any time. We do not use advertising cookies or profiling trackers."
+                    },
+                    {
+                        "heading": "How to manage your consent",
+                        "body": "You can accept or decline analytics cookies from the banner shown on your first visit. If you declined and change your mind, or want to withdraw your consent, use the \"Cookie settings\" link in the footer. The site works normally even if you decline analytics cookies."
+                    },
+                    {
+                        "heading": "More information",
+                        "body": "You can reach us through the contact form if you have any questions about this policy or about how your data is processed."
+                    }
+                ],
+                "tableHeaders": ["Cookie", "Provider", "Purpose", "Duration"],
+                "rows": [
+                    {
+                        "name": "ezga_analytics_consent",
+                        "provider": "ezga.dev",
+                        "purpose": "Stores your cookie consent decision.",
+                        "duration": "6 months"
+                    },
+                    {
+                        "name": "_ga / _ga_*",
+                        "provider": "Google Analytics 4",
+                        "purpose": "Measures traffic and visited pages in aggregate.",
+                        "duration": "2 years"
+                    },
+                    {
+                        "name": "_clck / _clsk",
+                        "provider": "Microsoft Clarity",
+                        "purpose": "Records heatmaps and anonymized sessions to improve usability.",
+                        "duration": "1 year"
+                    }
+                ]
+            }
         }
     }
 };

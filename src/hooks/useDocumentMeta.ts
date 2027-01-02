@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { projectSlug } from '../projectSlug';
-import { localizePath, parseRoute, SITE_URL } from '../routing';
+import { COOKIES_PATH, isCookiesPath, localizePath, parseRoute, SITE_URL } from '../routing';
 import { translations, type Lang, type ProjectCard } from '../i18n';
 
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
@@ -82,14 +82,20 @@ export function useDocumentMeta() {
         : undefined;
     // Unknown project slugs fall back to home meta/canonical
     const basePath = card ? route.basePath : '/';
-    const canonicalPath = localizePath(basePath, lang);
+    const isCookies = isCookiesPath(pathname);
+    const pageBase = isCookies ? COOKIES_PATH : basePath;
+    const canonicalPath = localizePath(pageBase, lang);
     const canonical = `${SITE_URL}${canonicalPath === '/' ? '/' : canonicalPath}`;
 
     useEffect(() => {
-        const title = card
-            ? (PROJECT_TITLES[projectSlug(card.title)]?.[lang] ?? `${card.title} | ezga.dev`)
-            : HOME_TITLE;
-        const description = card ? card.desc : t.hero.desc;
+        const title = isCookies
+            ? (lang === 'es'
+                ? 'Política de Cookies | ezga.dev'
+                : 'Cookie Policy | ezga.dev')
+            : card
+              ? (PROJECT_TITLES[projectSlug(card.title)]?.[lang] ?? `${card.title} | ezga.dev`)
+              : HOME_TITLE;
+        const description = isCookies ? t.cookies.page.intro : card ? card.desc : t.hero.desc;
         const ogLocale = lang === 'es' ? 'es_ES' : 'en_US';
         const ogLocaleAlt = lang === 'es' ? 'en_US' : 'es_ES';
         const titleShort = title.replace(/ \| ezga\.dev$/, '');
@@ -101,8 +107,8 @@ export function useDocumentMeta() {
         upsertLink('canonical', null, canonical);
 
         // hreflang cluster: each page points to its es/en/x-default alternates
-        const esUrl = `${SITE_URL}${localizePath(basePath, 'es')}`;
-        const enUrl = `${SITE_URL}${localizePath(basePath, 'en')}`;
+        const esUrl = `${SITE_URL}${localizePath(pageBase, 'es')}`;
+        const enUrl = `${SITE_URL}${localizePath(pageBase, 'en')}`;
         upsertLink('alternate', 'es', esUrl);
         upsertLink('alternate', 'en', enUrl);
         upsertLink('alternate', 'x-default', enUrl);
@@ -136,5 +142,5 @@ export function useDocumentMeta() {
         } else if (ld) {
             ld.remove();
         }
-    }, [lang, t, card, canonical, basePath]);
+    }, [lang, t, card, canonical, basePath, pageBase, isCookies]);
 }

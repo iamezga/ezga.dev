@@ -38,6 +38,16 @@ export function homePath(locale: Lang, hash?: string): string {
     return localizePath('/', locale) + (hash ? `#${hash}` : '');
 }
 
+export const COOKIES_PATH = '/cookies';
+
+export function isCookiesPath(pathname: string): boolean {
+    return stripLocale(pathname) === COOKIES_PATH;
+}
+
+export function cookiesPath(locale: Lang): string {
+    return localizePath(COOKIES_PATH, locale);
+}
+
 export function projectSlugFromPath(pathname: string): string | null {
     const m = /^\/projects\/([a-z0-9-]+)\/?$/.exec(stripLocale(pathname));
     return m?.[1] ?? null;
