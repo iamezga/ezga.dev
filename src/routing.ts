@@ -41,7 +41,8 @@ export function homePath(locale: Lang, hash?: string): string {
 export const COOKIES_PATH = '/cookies';
 
 export function isCookiesPath(pathname: string): boolean {
-    return stripLocale(pathname) === COOKIES_PATH;
+    const path = stripLocale(pathname).replace(/\/+$/, '') || '/';
+    return path === COOKIES_PATH;
 }
 
 export function cookiesPath(locale: Lang): string {
